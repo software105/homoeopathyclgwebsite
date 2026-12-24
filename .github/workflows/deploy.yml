@@ -13,7 +13,7 @@ concurrency:
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 8
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -48,47 +48,52 @@ jobs:
             exit 1
           fi
 
-          LFTP_COMMON="
-          set ftp:ssl-allow true
-          set ftp:ssl-force false
-          set ssl:verify-certificate false
-          set ftp:passive-mode true
-          set net:timeout 20
-          set net:max-retries 3
-          set net:reconnect-interval-base 5
-          set net:persist-retries 2
-          "
-
-          echo "Checking FTP directory layout..."
-          TARGET_DIR=""
-          if lftp << EOF
-          $LFTP_COMMON
+          # Check FTP connection and directory layout (redacting PASS if ever logged)
+          echo "Connecting to FTP host and checking directory layout..."
+          LIST_OUT=$(lftp << EOF 2>&1 | tr -d '\r' | sed -E 's/(PASS ).*/\1[REDACTED]/I'
+          debug 3
           set cmd:fail-exit true
-          open --env-password -u "$FTP_USERNAME" "$CLEAN_SERVER"
-          cls -1 domains/svhmch.org/public_html
-          bye
-          EOF
-          then
-            TARGET_DIR="domains/svhmch.org/public_html"
-          else
-            echo "::error::domains/svhmch.org/public_html was not found. Listing available folders:"
-            lftp << EOF || true
-          $LFTP_COMMON
+          set ftp:ssl-allow false
+          set ftp:passive-mode true
+          set ftp:prefer-epsv false
+          set net:timeout 15
+          set net:max-retries 2
+          set net:reconnect-interval-base 3
           open --env-password -u "$FTP_USERNAME" "$CLEAN_SERVER"
           pwd
           cls -1
           cls -1 domains
           bye
           EOF
+          ) || true
+
+          echo "$LIST_OUT"
+
+          if echo "$LIST_OUT" | grep -qE '^svhmch\.org$|^domains/svhmch\.org$|^svhmch\.org/$|^domains/svhmch\.org/$'; then
+            TARGET_DIR="domains/svhmch.org/public_html"
+          elif echo "$LIST_OUT" | grep -qE '^530 '; then
+            echo "::error::FTP login rejected (530). Check FTP_USERNAME and FTP_PASSWORD secrets."
+            exit 1
+          elif echo "$LIST_OUT" | grep -qi 'max-retries exceeded\|Timeout\|refused'; then
+            echo "::error::FTP connection timed out or was blocked by Hostinger."
+            exit 1
+          else
+            echo "::error::Could not confirm svhmch.org folder automatically. Check the folder listing above."
             exit 1
           fi
 
           echo "Deploying ./dist -> $TARGET_DIR"
           lftp << EOF
-          $LFTP_COMMON
           set cmd:fail-exit true
+          set ftp:ssl-allow false
+          set ftp:passive-mode true
+          set ftp:prefer-epsv false
+          set net:timeout 20
+          set net:max-retries 3
+          set net:reconnect-interval-base 5
+          set net:persist-retries 2
           open --env-password -u "$FTP_USERNAME" "$CLEAN_SERVER"
-          mirror --reverse --only-newer --ignore-time --parallel=6 --no-perms --verbose --exclude-glob ".counter-data/" --exclude-glob "api/.counter-data/" ./dist "$TARGET_DIR"
+          mirror --reverse --only-newer --ignore-time --parallel=3 --no-perms --verbose --exclude-glob ".counter-data/" --exclude-glob "api/.counter-data/" ./dist "$TARGET_DIR"
           put -O "$TARGET_DIR" ./dist/index.html
           put -O "$TARGET_DIR" ./dist/.htaccess
           mkdir -fp "$TARGET_DIR/api"
