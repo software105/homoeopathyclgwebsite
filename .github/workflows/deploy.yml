@@ -6,9 +6,14 @@ on:
       - main
   workflow_dispatch:
 
+concurrency:
+  group: deploy-hostinger
+  cancel-in-progress: true
+
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -25,16 +30,39 @@ jobs:
       - name: Build production bundle
         run: npm run build
 
-      - name: Deploy dist/ to Hostinger
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
-        with:
-          server: ${{ secrets.FTP_SERVER }}
-          username: ${{ secrets.FTP_USERNAME }}
-          password: ${{ secrets.FTP_PASSWORD }}
-          local-dir: ./dist/
-          server-dir: ./public_html/
-          dangerous-clean-slate: false
-          exclude: |
-            **/.git*
-            **/.git*/**
-            api/.counter-data/**
+      - name: Install lftp
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp
+
+      - name: Deploy dist/ to Hostinger (fast parallel FTP)
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          LFTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: |
+          CLEAN_SERVER="${FTP_SERVER#ftp://}"
+          CLEAN_SERVER="${CLEAN_SERVER#ftps://}"
+          CLEAN_SERVER="${CLEAN_SERVER%/}"
+
+          if [ -z "$CLEAN_SERVER" ] || [ -z "$FTP_USERNAME" ] || [ -z "$LFTP_PASSWORD" ]; then
+            echo "::error::Missing FTP_SERVER, FTP_USERNAME, or FTP_PASSWORD secret."
+            exit 1
+          fi
+
+          lftp << EOF
+          set cmd:fail-exit true
+          set ftp:ssl-allow true
+          set ftp:ssl-force false
+          set ssl:verify-certificate false
+          set ftp:passive-mode true
+          set net:timeout 20
+          set net:max-retries 3
+          set net:reconnect-interval-base 5
+          set net:persist-retries 2
+          open --env-password -u "$FTP_USERNAME" "$CLEAN_SERVER"
+          mirror --reverse --only-newer --ignore-time --parallel=6 --no-perms --verbose --exclude-glob ".counter-data/" --exclude-glob "api/.counter-data/" ./dist public_html
+          put -O public_html ./dist/index.html
+          put -O public_html ./dist/.htaccess
+          mkdir -fp public_html/api
+          put -O public_html/api ./dist/api/counter.php
+          bye
+          EOF
