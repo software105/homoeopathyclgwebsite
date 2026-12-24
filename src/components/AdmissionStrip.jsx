@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { Megaphone, PhoneCall } from 'lucide-react'
 import { useStackedOffset } from '../hooks/useStackedOffset'
 
-const phones = ['7396530710', '6303643218', '9440558616']
+const phones = ['7396530710', '6303643218']
 const APPLICATION_PATH = '/college/application'
 
 const StripContent = ({ ariaHidden = false }) => (

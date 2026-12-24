@@ -123,7 +123,7 @@ export const disclosures = [
 export const collegeDetails = [
   { label: 'Institution', value: 'Sri Venkateswara Homoeopathy Medical College & Hospital', icon: Building2 },
   { label: 'Address', value: 'RVS Nagar, Tirupati Road, Chittoor District, Andhra Pradesh – 517127', icon: MapPin },
-  { label: 'Admissions Helpline', value: '7396530710, 6303643218, 944058616', icon: Phone },
+  { label: 'Admissions Helpline', value: '7396530710, 6303643218', icon: Phone },
   { label: 'Email', value: 'svhmch.rvs@gmail.com', icon: Mail },
   { label: 'Regulatory Body', value: 'National Commission for Homoeopathy (NCH), New Delhi', icon: ShieldCheck }
 ]

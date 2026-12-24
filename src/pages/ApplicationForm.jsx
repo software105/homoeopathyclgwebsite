@@ -76,7 +76,7 @@ const ApplicationForm = () => {
             </div>
 
             {[
-              { icon: Phone, title: 'Admissions Helpline', desc: '7396530710, 6303643218, 944058616', color: 'bg-blue-500' },
+              { icon: Phone, title: 'Admissions Helpline', desc: '7396530710, 6303643218', color: 'bg-blue-500' },
               { icon: Mail, title: 'Email', desc: 'svhmch.rvs@gmail.com', color: 'bg-amber-500' }
             ].map((item) => (
               <div
