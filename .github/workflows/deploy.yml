@@ -64,11 +64,6 @@ jobs:
           put -O . ./dist/.htaccess
           mkdir -fp ./api
           put -O ./api ./dist/api/counter.php
-          echo "--- REMOTE CHECK ---"
-          ls -la index.html
-          cat index.html
-          echo "--- REMOTE ASSETS ---"
-          cls -1l assets/index-*
           bye
           EOF
 
