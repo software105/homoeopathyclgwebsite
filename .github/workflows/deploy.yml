@@ -33,7 +33,7 @@ jobs:
       - name: Install lftp
         run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp
 
-      - name: Deploy dist/ to Hostinger (fast parallel FTP)
+      - name: Deploy dist/ to Hostinger (svhmch.org)
         env:
           FTP_SERVER: ${{ secrets.FTP_SERVER }}
           FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
@@ -48,8 +48,7 @@ jobs:
             exit 1
           fi
 
-          lftp << EOF
-          set cmd:fail-exit true
+          LFTP_COMMON="
           set ftp:ssl-allow true
           set ftp:ssl-force false
           set ssl:verify-certificate false
@@ -58,11 +57,53 @@ jobs:
           set net:max-retries 3
           set net:reconnect-interval-base 5
           set net:persist-retries 2
+          "
+
+          echo "Checking FTP directory layout..."
+          TARGET_DIR=""
+          if lftp << EOF
+          $LFTP_COMMON
+          set cmd:fail-exit true
           open --env-password -u "$FTP_USERNAME" "$CLEAN_SERVER"
-          mirror --reverse --only-newer --ignore-time --parallel=6 --no-perms --verbose --exclude-glob ".counter-data/" --exclude-glob "api/.counter-data/" ./dist public_html
-          put -O public_html ./dist/index.html
-          put -O public_html ./dist/.htaccess
-          mkdir -fp public_html/api
-          put -O public_html/api ./dist/api/counter.php
+          cls -1 domains/svhmch.org/public_html
           bye
           EOF
+          then
+            TARGET_DIR="domains/svhmch.org/public_html"
+          else
+            echo "::error::domains/svhmch.org/public_html was not found. Listing available folders:"
+            lftp << EOF || true
+          $LFTP_COMMON
+          open --env-password -u "$FTP_USERNAME" "$CLEAN_SERVER"
+          pwd
+          cls -1
+          cls -1 domains
+          bye
+          EOF
+            exit 1
+          fi
+
+          echo "Deploying ./dist -> $TARGET_DIR"
+          lftp << EOF
+          $LFTP_COMMON
+          set cmd:fail-exit true
+          open --env-password -u "$FTP_USERNAME" "$CLEAN_SERVER"
+          mirror --reverse --only-newer --ignore-time --parallel=6 --no-perms --verbose --exclude-glob ".counter-data/" --exclude-glob "api/.counter-data/" ./dist "$TARGET_DIR"
+          put -O "$TARGET_DIR" ./dist/index.html
+          put -O "$TARGET_DIR" ./dist/.htaccess
+          mkdir -fp "$TARGET_DIR/api"
+          put -O "$TARGET_DIR/api" ./dist/api/counter.php
+          bye
+          EOF
+
+      - name: Verify live svhmch.org bundle updated
+        run: |
+          EXPECTED_JS=$(grep -oE '/assets/index-[^"]+\.js' ./dist/index.html | head -n 1)
+          echo "Expected bundle: $EXPECTED_JS"
+          LIVE_JS=$(curl -sS "https://svhmch.org/?v=$(date +%s)" | grep -oE '/assets/index-[^"]+\.js' | head -n 1)
+          echo "Live bundle:     $LIVE_JS"
+          if [ "$EXPECTED_JS" != "$LIVE_JS" ]; then
+            echo "::error::Live site bundle ($LIVE_JS) does not match built bundle ($EXPECTED_JS)!"
+            exit 1
+          fi
+          echo "Verified! https://svhmch.org is serving the latest build."
