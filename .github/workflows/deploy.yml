@@ -48,41 +48,7 @@ jobs:
             exit 1
           fi
 
-          # Check FTP connection and directory layout (redacting PASS if ever logged)
-          echo "Connecting to FTP host and checking directory layout..."
-          LIST_OUT=$(lftp << EOF 2>&1 | tr -d '\r' | sed -E 's/(PASS ).*/\1[REDACTED]/I'
-          debug 3
-          set cmd:fail-exit true
-          set ftp:ssl-allow false
-          set ftp:passive-mode true
-          set ftp:prefer-epsv false
-          set net:timeout 15
-          set net:max-retries 2
-          set net:reconnect-interval-base 3
-          open --env-password -u "$FTP_USERNAME" "$CLEAN_SERVER"
-          pwd
-          cls -1
-          cls -1 domains
-          bye
-          EOF
-          ) || true
-
-          echo "$LIST_OUT"
-
-          if echo "$LIST_OUT" | grep -qE '^svhmch\.org$|^domains/svhmch\.org$|^svhmch\.org/$|^domains/svhmch\.org/$'; then
-            TARGET_DIR="domains/svhmch.org/public_html"
-          elif echo "$LIST_OUT" | grep -qE '^530 '; then
-            echo "::error::FTP login rejected (530). Check FTP_USERNAME and FTP_PASSWORD secrets."
-            exit 1
-          elif echo "$LIST_OUT" | grep -qi 'max-retries exceeded\|Timeout\|refused'; then
-            echo "::error::FTP connection timed out or was blocked by Hostinger."
-            exit 1
-          else
-            echo "::error::Could not confirm svhmch.org folder automatically. Check the folder listing above."
-            exit 1
-          fi
-
-          echo "Deploying ./dist -> $TARGET_DIR"
+          # FTP login already lands directly inside /public_html/ (deploy to '.')
           lftp << EOF
           set cmd:fail-exit true
           set ftp:ssl-allow false
@@ -93,11 +59,11 @@ jobs:
           set net:reconnect-interval-base 5
           set net:persist-retries 2
           open --env-password -u "$FTP_USERNAME" "$CLEAN_SERVER"
-          mirror --reverse --only-newer --ignore-time --parallel=3 --no-perms --verbose --exclude-glob ".counter-data/" --exclude-glob "api/.counter-data/" ./dist "$TARGET_DIR"
-          put -O "$TARGET_DIR" ./dist/index.html
-          put -O "$TARGET_DIR" ./dist/.htaccess
-          mkdir -fp "$TARGET_DIR/api"
-          put -O "$TARGET_DIR/api" ./dist/api/counter.php
+          mirror --reverse --only-newer --ignore-time --parallel=3 --no-perms --verbose --exclude-glob ".counter-data/" --exclude-glob "api/.counter-data/" --exclude-glob "public_html/" ./dist .
+          put -O . ./dist/index.html
+          put -O . ./dist/.htaccess
+          mkdir -fp ./api
+          put -O ./api ./dist/api/counter.php
           bye
           EOF
 
@@ -105,10 +71,14 @@ jobs:
         run: |
           EXPECTED_JS=$(grep -oE '/assets/index-[^"]+\.js' ./dist/index.html | head -n 1)
           echo "Expected bundle: $EXPECTED_JS"
-          LIVE_JS=$(curl -sS "https://svhmch.org/?v=$(date +%s)" | grep -oE '/assets/index-[^"]+\.js' | head -n 1)
-          echo "Live bundle:     $LIVE_JS"
-          if [ "$EXPECTED_JS" != "$LIVE_JS" ]; then
-            echo "::error::Live site bundle ($LIVE_JS) does not match built bundle ($EXPECTED_JS)!"
-            exit 1
-          fi
-          echo "Verified! https://svhmch.org is serving the latest build."
+          for i in 1 2 3; do
+            LIVE_JS=$(curl -sS "https://svhmch.org/?v=$(date +%s)-$i" | grep -oE '/assets/index-[^"]+\.js' | head -n 1)
+            echo "Attempt $i live bundle: $LIVE_JS"
+            if [ "$EXPECTED_JS" = "$LIVE_JS" ]; then
+              echo "Verified! https://svhmch.org is serving the latest build."
+              exit 0
+            fi
+            sleep 3
+          done
+          echo "::error::Live site bundle ($LIVE_JS) does not match built bundle ($EXPECTED_JS)!"
+          exit 1
