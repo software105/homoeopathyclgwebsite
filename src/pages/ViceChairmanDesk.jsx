@@ -1,176 +1,264 @@
 import React from 'react'
+import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { GraduationCap, Medal, Globe2, Heart, ShieldCheck } from 'lucide-react'
-import vcImg from '../assets/VC.jpg.png'
+import { ArrowRight, GraduationCap, Medal, Globe2, Heart, ShieldCheck } from 'lucide-react'
+import vcImg from '../assets/vice-chairman.jpg'
+
+const qualifications = [
+  {
+    level: 'Undergraduate',
+    degree: 'B.Tech. (CSE)',
+    institution: 'JNTU, Hyderabad',
+  },
+  {
+    level: 'Postgraduate',
+    degree: 'MBA (Finance & Marketing)',
+    institution: 'Cardiff Business School, Cardiff University, UK',
+  },
+]
+
+const awards = [
+  { year: '2003', title: 'Nandi Award', desc: 'Best Children’s Film — "Little Hearts"' },
+  { year: '2000', title: 'Bharati Jyoti Award', desc: 'Outstanding achievements' },
+  { year: '1993', title: 'Educational Promoter', desc: 'Vijaya–Bhargavi Stage Award' },
+]
+
+const recruiters = [
+  'Infosys', 'Wipro', 'Accenture', 'CSC', 'KPIT Cummins', 'Robert Bosch', 'Mahindra Satyam'
+]
 
 const ViceChairmanDesk = () => {
   return (
-    <div className="pt-32 pb-24 bg-white min-h-screen">
-      <div className="section-container">
-        {/* Header Section - MATCHING CHAIRMAN'S DESIGN EXACTLY */}
-        <div className="max-w-4xl mx-auto text-center mb-20 space-y-6">
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            className="inline-flex items-center gap-2 px-4 py-1.5 bg-primary-100/50 text-primary-700 rounded-full font-black text-xs uppercase tracking-widest border border-primary-200"
-          >
-            Management Leadership
-          </motion.div>
-          
-          <motion.h1 
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="text-5xl md:text-7xl font-black text-slate-900 leading-tight uppercase tracking-tighter"
-          >
-            Shri Ravuri V. <br /> <span className="text-primary-600">Srinivas</span>
-          </motion.h1>
+    <div className="bg-[#FAF9F6] min-h-screen">
+      {/* Deep Forest Institutional Header */}
+      <header className="bg-[#0F2F24] text-white pt-36 lg:pt-44 pb-16 lg:pb-20 border-b border-emerald-900">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+            <div className="lg:col-span-7 space-y-5">
+              <div className="flex items-center gap-3">
+                <span className="w-8 h-[1.5px] bg-emerald-400" />
+                <span className="text-[11px] font-bold uppercase tracking-[0.22em] text-emerald-300">
+                  Management Leadership
+                </span>
+              </div>
+              <motion.h1
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.4 }}
+                className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-[-0.03em] leading-[1.06]"
+              >
+                Shri Ravuri V.{' '}
+                <span className="text-emerald-300">Srinivas</span>
+              </motion.h1>
+              <p className="text-base sm:text-lg text-emerald-100/80 max-w-xl leading-relaxed">
+                Vice Chairman, SV Group of Educational Institutions &amp; Srinivasa Educational Academy
+              </p>
 
-          <p className="text-lg font-black text-slate-500 uppercase tracking-widest border-t-2 border-primary-600 pt-4 w-fit mx-auto">
-            Vice Chairman, SV Group of Educational Institutions
-          </p>
-          
-          <div className="flex justify-center mt-4">
-             <span className="text-[10px] font-black text-primary-600 bg-primary-50 px-4 py-1 rounded-full border border-primary-100 uppercase tracking-[3px]">
-               B.Tech., MBA (UK)
-             </span>
-          </div>
-        </div>
+              <div className="pt-4 border-t border-white/15 flex flex-wrap items-center gap-6">
+                <div>
+                  <span className="block font-mono text-[10px] uppercase tracking-[0.16em] text-emerald-300/80">
+                    Credentials
+                  </span>
+                  <span className="text-sm font-semibold text-white">B.Tech., MBA (UK)</span>
+                </div>
+                <span className="h-7 w-px bg-white/15" />
+                <div>
+                  <span className="block font-mono text-[10px] uppercase tracking-[0.16em] text-emerald-300/80">
+                    Portfolio
+                  </span>
+                  <span className="text-sm font-semibold text-white tabular-nums">23 Educational Institutions</span>
+                </div>
+                <span className="h-7 w-px bg-white/15" />
+                <div>
+                  <span className="block font-mono text-[10px] uppercase tracking-[0.16em] text-emerald-300/80">
+                    International Reach
+                  </span>
+                  <span className="text-sm font-semibold text-white tabular-nums">280+ Foreign Students</span>
+                </div>
+              </div>
+            </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-20 items-start">
-          {/* Detailed Content Column */}
-          <div className="lg:col-span-8 order-2 lg:order-1 space-y-12">
-            <motion.div 
-               initial={{ opacity: 0, y: 20 }}
-               animate={{ opacity: 1, y: 0 }}
-               className="space-y-8 text-slate-600 font-outfit text-lg font-medium leading-[1.8]"
+            {/* Editorial Portrait Frame (Cropped Upper-Half Portrait) */}
+            <motion.div
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.08 }}
+              className="lg:col-span-5"
             >
-               <p className="first-letter:text-8xl first-letter:font-black first-letter:text-primary-600 first-letter:float-left first-letter:mr-4 first-letter:mt-2">
-                 Shri Ravuri V. Srinivas, B.Tech., MBA (UK) is the Vice-Chairman for Srinivasa Educational Academy and playing a proactive role in the management of 23 Educational Institutions in various fields of study. He did his MBA from CARDIFF University, Wales (7th Best University in U.K.) specializing in Finance and Marketing as Major.
-               </p>
-
-               {/* Qualifications Highlight */}
-               <div className="bg-slate-50 rounded-[3rem] p-10 border border-slate-100 relative overflow-hidden group">
-                  <div className="absolute top-0 right-0 w-32 h-32 bg-primary-600/5 rounded-full blur-2xl -translate-y-1/2 translate-x-1/2 group-hover:bg-primary-600/10 transition-all duration-700" />
-                  <h3 className="text-xl font-black uppercase tracking-[3px] flex items-center gap-3 mb-6 text-slate-900">
-                    <GraduationCap size={28} className="text-primary-600" />
-                    Qualifications
-                  </h3>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-8 relative z-10">
-                     <div className="space-y-2 border-l-2 border-primary-600/20 pl-6">
-                        <span className="block text-[10px] font-black uppercase tracking-widest text-primary-600">Undergraduate</span>
-                        <p className="font-bold text-sm leading-relaxed text-slate-700">Bachelors in Technology (CSE) from JNTU, Hyderabad.</p>
-                     </div>
-                     <div className="space-y-2 border-l-2 border-primary-600/20 pl-6">
-                        <span className="block text-[10px] font-black uppercase tracking-widest text-primary-600">Postgraduate</span>
-                        <p className="font-bold text-sm leading-relaxed text-slate-700">MBA from Cardiff Business School, Cardiff University, UK.</p>
-                     </div>
-                  </div>
-               </div>
-               
-               <p>
-                 Recognizing his leadership, the National Media has consistently ranked the educational institutions under his management among top colleges in India. Under his leadership “Sri Venkateswara College of Engineering & Technology (SVCET)” became Youngest College in Andhra Pradesh to get NBA Accredited. The College has made its mark as an Institute of Excellence across the World.
-               </p>
-
-               <div className="p-10 border border-primary-100 rounded-[3rem] bg-primary-50/30 flex flex-col md:flex-row gap-10 shadow-sm">
-                  <div className="flex-1 space-y-4">
-                     <div className="flex items-center gap-3 text-primary-600">
-                        <Globe2 size={24} />
-                        <h4 className="font-black text-lg uppercase tracking-tight">Global Footprint</h4>
-                     </div>
-                     <p className="text-sm font-bold text-slate-500 leading-relaxed">
-                        More than 280 foreign students from various countries including Malaysia, Sudan, Tanzania, UAE, Kuwait, Nepal, Bhutan, Sri Lanka etc., are pursuing their courses in group institutions.
-                     </p>
-                  </div>
-                  <div className="flex-1 space-y-4 border-t md:border-t-0 md:border-l border-primary-100 pt-6 md:pt-0 md:pl-10">
-                     <div className="flex items-center gap-3 text-primary-600">
-                        <ShieldCheck size={24} />
-                        <h4 className="font-black text-lg uppercase tracking-tight">Accreditations</h4>
-                     </div>
-                     <p className="text-sm font-bold text-slate-500 leading-relaxed">
-                        The college has been accredited by NAAC (Bangalore) and NBA Under Tier-I (New Delhi). Granted Autonomous status by UGC from 2011-12.
-                     </p>
-                  </div>
-               </div>
-
-               <p>
-                 The college has been recognized under 12(B) and 2(F) and is deemed fit to receive the assistance from the central government. The College has become preferred destination for top companies in India. Top companies recruited from the campus include Infosys, Wipro, Accenture, CSC, KPIT Cummins, Robert Bosch, Mahindra Satyam.
-               </p>
-
-               {/* Award Timeline - Mobile Only */}
-               <div className="lg:hidden space-y-6 pt-10 w-full mt-10">
-                  <div className="flex items-center gap-3 mb-4">
-                     <Medal className="text-primary-600" size={24} />
-                     <h4 className="font-black uppercase tracking-widest text-[10px] text-slate-400">Award Recognition</h4>
-                  </div>
-                  {[
-                    { title: 'Nandi Award', year: '2003', desc: 'Best Children\'s Film "Little Hearts"' },
-                    { title: 'Bharati Jyoti Award', year: '2000', desc: 'Outstanding achievements' },
-                    { title: 'Educational Promoter', year: '1993', desc: 'Vijaya-Bhargavi Stage Award' },
-                  ].map((award) => (
-                     <div key={award.year} className="p-6 bg-slate-50 border border-slate-100 rounded-2xl flex gap-4 hover:bg-white hover:border-primary-100 hover:shadow-xl transition-all group">
-                        <div className="w-1 bg-primary-600/30 rounded-full group-hover:bg-primary-600 transition-all" />
-                        <div>
-                           <span className="block text-[9px] font-black uppercase text-primary-600 mb-1">{award.year}</span>
-                           <h5 className="font-black text-slate-900 text-sm">{award.title}</h5>
-                           <p className="text-[10px] text-slate-500 font-bold mt-1">{award.desc}</p>
-                        </div>
-                     </div>
-                  ))}
-               </div>
-
-               {/* Social Interest Section */}
-               <div className="pt-10 space-y-8 border-t border-slate-100">
-                  <div className="flex items-center gap-4">
-                     <div className="p-3 bg-rose-50 rounded-2xl text-rose-500">
-                        <Heart size={32} />
-                     </div>
-                     <h2 className="text-3xl font-black text-slate-900 uppercase tracking-tight">Social Interest</h2>
-                  </div>
-                  <p className="text-lg leading-relaxed text-slate-600 italic border-l-4 border-rose-500 pl-8 py-2">
-                    A Public Charitable Trust has been instituted under the name Smt Haarika Memorial Literary and Cultural Association with a view to provide assistance to educational, cultural and charitable causes.
-                  </p>
-                  <div className="p-8 bg-white border border-slate-100 rounded-[2.5rem] shadow-sm">
-                     <p className="text-sm font-bold text-slate-500 leading-relaxed">
-                        Is instrumental in starting <strong className="text-primary-600 uppercase tracking-[2px]">“Helping Hands”</strong> an organization of like-minded individuals organizing various welfare initiatives.
-                     </p>
-                  </div>
-               </div>
+              <figure className="border border-white/15 bg-white p-2 shadow-2xl shadow-black/25">
+                <div className="aspect-[4/3] overflow-hidden bg-slate-100">
+                  <img
+                    src={vcImg}
+                    alt="Shri Ravuri V. Srinivas, Vice Chairman"
+                    className="w-full h-full object-cover object-top"
+                  />
+                </div>
+                <figcaption className="px-4 py-3 flex items-center justify-between gap-4 border-t border-slate-100">
+                  <span className="text-xs font-semibold text-slate-800">
+                    Shri Ravuri V. Srinivas
+                  </span>
+                  <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-emerald-800">
+                    Vice Chairman
+                  </span>
+                </figcaption>
+              </figure>
             </motion.div>
           </div>
+        </div>
+      </header>
 
-          {/* Image & Key Stats Column */}
-          <div className="lg:col-span-4 lg:sticky lg:top-36 order-1 lg:order-2 space-y-8">
-             <motion.div
-               initial={{ opacity: 0, scale: 0.9 }}
-               animate={{ opacity: 1, scale: 1 }}
-               className="relative"
-             >
-                <div className="rounded-[3rem] overflow-hidden shadow-2xl border-[8px] border-white group">
-                  <img src={vcImg} alt="Shri Ravuri V. Srinivas" className="w-full h-auto group-hover:scale-105 transition-transform duration-700" />
-                </div>
-             </motion.div>
-
-             {/* Award Timeline - Desktop Only */}
-             <div className="hidden lg:block space-y-6">
-                <div className="flex items-center gap-3 mb-4">
-                   <Medal className="text-primary-600" size={24} />
-                   <h4 className="font-black uppercase tracking-widest text-[10px] text-slate-400">Award Recognition</h4>
-                </div>
-                {[
-                  { title: 'Nandi Award', year: '2003', desc: 'Best Children\'s Film "Little Hearts"' },
-                  { title: 'Bharati Jyoti Award', year: '2000', desc: 'Outstanding achievements' },
-                  { title: 'Educational Promoter', year: '1993', desc: 'Vijaya-Bhargavi Stage Award' },
-                ].map((award) => (
-                   <div key={award.year} className="p-6 bg-slate-50 border border-slate-100 rounded-2xl flex gap-4 hover:bg-white hover:border-primary-100 hover:shadow-xl transition-all group">
-                      <div className="w-1 bg-primary-600/30 rounded-full group-hover:bg-primary-600 transition-all" />
-                      <div>
-                         <span className="block text-[9px] font-black uppercase text-primary-600 mb-1">{award.year}</span>
-                         <h5 className="font-black text-slate-900 text-sm">{award.title}</h5>
-                         <p className="text-[10px] text-slate-500 font-bold mt-1">{award.desc}</p>
-                      </div>
-                   </div>
+      {/* Main Content */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-20 space-y-20">
+        <section className="grid lg:grid-cols-12 gap-12 lg:gap-16 items-start">
+          {/* Sticky Sidebar: Qualifications & Awards */}
+          <aside className="lg:col-span-4 lg:sticky lg:top-28 space-y-8">
+            <div className="border border-slate-200 bg-white">
+              <div className="px-7 py-4 border-b border-slate-200 flex items-center gap-2.5 text-emerald-800">
+                <GraduationCap size={18} strokeWidth={1.7} />
+                <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em]">
+                  Qualifications
+                </span>
+              </div>
+              <div className="divide-y divide-slate-200">
+                {qualifications.map((q) => (
+                  <div key={q.level} className="px-7 py-5 space-y-1">
+                    <span className="block font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-400">
+                      {q.level}
+                    </span>
+                    <p className="text-base font-semibold text-slate-950">{q.degree}</p>
+                    <p className="text-sm text-slate-600 leading-snug">{q.institution}</p>
+                  </div>
                 ))}
-             </div>
+              </div>
+            </div>
+
+            <div className="border border-slate-200 bg-white">
+              <div className="px-7 py-4 border-b border-slate-200 flex items-center gap-2.5 text-emerald-800">
+                <Medal size={17} strokeWidth={1.7} />
+                <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em]">
+                  Award Recognition
+                </span>
+              </div>
+              <ol className="divide-y divide-slate-200">
+                {awards.map((award) => (
+                  <li key={award.year} className="px-7 py-4 flex items-start gap-4">
+                    <span className="font-mono text-xs font-bold text-emerald-800 shrink-0 pt-0.5 tabular-nums">
+                      {award.year}
+                    </span>
+                    <div>
+                      <h4 className="text-sm font-semibold text-slate-950">{award.title}</h4>
+                      <p className="text-xs text-slate-500 mt-0.5 leading-snug">{award.desc}</p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </aside>
+
+          {/* Editorial Biography & Highlights */}
+          <div className="lg:col-span-8 space-y-10">
+            <article className="bg-white border border-slate-200 p-8 sm:p-10 lg:p-12 space-y-7">
+              <div className="pb-6 border-b border-slate-200">
+                <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-emerald-800">
+                  Leadership Profile
+                </p>
+                <h2 className="mt-1.5 text-2xl sm:text-3xl font-bold tracking-tight text-slate-950">
+                  Institutional Stewardship
+                </h2>
+              </div>
+
+              <div className="space-y-6 text-slate-600 text-base sm:text-[17px] leading-[1.82]">
+                <p className="first-letter:text-5xl first-letter:font-bold first-letter:text-[#0F2F24] first-letter:float-left first-letter:mr-3 first-letter:leading-[0.9] first-letter:pt-1">
+                  Shri Ravuri V. Srinivas, B.Tech., MBA (UK) is the Vice-Chairman for Srinivasa Educational Academy and plays a proactive role in the management of 23 Educational Institutions in various fields of study. He did his MBA from Cardiff University, Wales (7th Best University in U.K.) specializing in Finance and Marketing as Major.
+                </p>
+
+                <p>
+                  Recognizing his leadership, the National Media has consistently ranked the educational institutions under his management among top colleges in India. Under his leadership &ldquo;Sri Venkateswara College of Engineering &amp; Technology (SVCET)&rdquo; became the youngest college in Andhra Pradesh to get NBA Accredited. The college has made its mark as an Institute of Excellence across the world.
+                </p>
+
+                <p>
+                  The college has been recognized under 12(B) and 2(F) and is deemed fit to receive assistance from the central government. The college has become a preferred destination for leading recruiters across India.
+                </p>
+              </div>
+
+              {/* Recruiters Strip */}
+              <div className="pt-6 border-t border-slate-100 space-y-3">
+                <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-400">
+                  Campus Recruiters Across Group Institutions
+                </span>
+                <div className="flex flex-wrap gap-2">
+                  {recruiters.map((name) => (
+                    <span
+                      key={name}
+                      className="px-3 py-1.5 text-xs font-medium text-slate-700 bg-[#FAF9F6] border border-slate-200"
+                    >
+                      {name}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            </article>
+
+            {/* Global Footprint & Accreditations — Hairline Split */}
+            <div className="grid grid-cols-1 md:grid-cols-2 border border-slate-200 bg-white divide-y md:divide-y-0 md:divide-x divide-slate-200">
+              <div className="p-8 space-y-4">
+                <div className="flex items-center gap-2.5 text-emerald-800">
+                  <Globe2 size={19} strokeWidth={1.7} />
+                  <h3 className="text-lg font-semibold tracking-tight text-slate-950">Global Footprint</h3>
+                </div>
+                <p className="text-sm text-slate-600 leading-relaxed">
+                  More than 280 foreign students from Malaysia, Sudan, Tanzania, UAE, Kuwait, Nepal, Bhutan, Sri Lanka, and beyond pursue their studies across SV Group institutions.
+                </p>
+              </div>
+              <div className="p-8 space-y-4">
+                <div className="flex items-center gap-2.5 text-emerald-800">
+                  <ShieldCheck size={19} strokeWidth={1.7} />
+                  <h3 className="text-lg font-semibold tracking-tight text-slate-950">Accreditations</h3>
+                </div>
+                <p className="text-sm text-slate-600 leading-relaxed">
+                  Accredited by NAAC (Bangalore) and NBA under Tier-I (New Delhi), and granted Autonomous status by UGC from 2011&ndash;12.
+                </p>
+              </div>
+            </div>
+
+            {/* Social Interest Editorial Panel */}
+            <div className="border border-slate-200 bg-white p-8 sm:p-10 space-y-5">
+              <div className="flex items-center gap-3 text-emerald-800">
+                <Heart size={19} strokeWidth={1.7} />
+                <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em]">
+                  Community &amp; Philanthropy
+                </span>
+              </div>
+              <h3 className="text-2xl font-bold tracking-tight text-slate-950">Social Interest</h3>
+              <p className="text-base text-slate-600 italic leading-relaxed border-l-2 border-emerald-700 pl-6 py-1">
+                A Public Charitable Trust has been instituted under the name Smt. Haarika Memorial Literary and Cultural Association with a view to provide assistance to educational, cultural and charitable causes.
+              </p>
+              <p className="text-sm text-slate-600 leading-relaxed pt-2">
+                He is instrumental in starting <strong className="text-slate-950 font-semibold">&ldquo;Helping Hands&rdquo;</strong>, an organization of like-minded individuals leading diverse welfare initiatives.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        {/* Grounded Leadership Navigation Strip */}
+        <div className="pt-8 border-t border-slate-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+          <p className="text-sm text-slate-600">
+            Continue exploring the leadership desks of SVHMCH.
+          </p>
+          <div className="flex flex-wrap items-center gap-3">
+            <Link
+              to="/about/chairman"
+              className="px-5 py-3 text-sm font-semibold text-slate-800 border border-slate-300 bg-white hover:border-slate-900 hover:text-slate-950 transition-colors"
+            >
+              Chairman Desk
+            </Link>
+            <Link
+              to="/about/principal"
+              className="inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold text-white bg-[#0F2F24] hover:bg-emerald-800 transition-colors"
+            >
+              <span>Principal Desk</span>
+              <ArrowRight size={15} />
+            </Link>
           </div>
         </div>
       </div>

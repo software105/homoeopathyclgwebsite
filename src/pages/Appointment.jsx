@@ -1,6 +1,10 @@
 import React, { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { CalendarCheck, Phone, Clock, Send, Check, Stethoscope } from 'lucide-react'
+import {
+  ArrowRight, CalendarCheck, Phone, Clock,
+  Send, Check, Stethoscope
+} from 'lucide-react'
 
 const departments = [
   'General Homoeopathy',
@@ -9,165 +13,293 @@ const departments = [
   'Surgery',
   'Paediatrics',
   'Skin & Dermatology',
-  'Psychiatry & Counselling'
+  'Psychiatry & Counselling',
 ]
 
 const Appointment = () => {
-  const [formState, setFormState] = useState({ name: '', phone: '', department: '', date: '', message: '' })
+  const [formState, setFormState] = useState({
+    name: '',
+    phone: '',
+    department: '',
+    date: '',
+    message: '',
+  })
   const [isSent, setIsSent] = useState(false)
 
   const handleSubmit = (e) => {
     e.preventDefault()
     setIsSent(true)
-    setTimeout(() => setIsSent(false), 3000)
+    setTimeout(() => setIsSent(false), 4000)
   }
 
+  const inputClass =
+    'w-full px-4 py-3.5 bg-[#FAF9F6] border border-slate-300 text-sm font-medium text-slate-950 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-emerald-700 focus:ring-1 focus:ring-emerald-700 transition-colors'
+
+  const labelClass =
+    'block font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-500 mb-2'
+
   return (
-    <div className="pt-32 pb-24 bg-white min-h-screen">
-      <div className="section-container">
-        {/* Header Section */}
-        <div className="max-w-4xl mx-auto text-center mb-20 space-y-6">
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            className="inline-flex items-center gap-2 px-4 py-1.5 bg-primary-100 text-primary-700 rounded-full font-black text-xs uppercase tracking-widest border border-primary-200"
-          >
-            Book A Consultation
-          </motion.div>
-          <motion.h1
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="text-5xl md:text-7xl font-black text-slate-900 leading-tight"
-          >
-            Doctor <span className="text-primary-600">Appointment</span>
-          </motion.h1>
-          <p className="text-xl text-slate-500 font-medium max-w-2xl mx-auto font-outfit">
-            Request a consultation with our physicians. Share your details below and our front desk will confirm your slot over the phone.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-          {/* Info Column */}
-          <div className="lg:col-span-4 space-y-6">
-            {[
-              { icon: Phone, title: 'Call To Book', desc: '+91 7396530710', color: 'bg-blue-500' },
-              { icon: Clock, title: 'OPD Timings', desc: 'Mon - Sat, 9:00 AM - 4:00 PM', color: 'bg-primary-600' },
-              { icon: Stethoscope, title: 'Walk-Ins', desc: 'Accepted subject to doctor availability', color: 'bg-amber-500' }
-            ].map((item, i) => (
-              <motion.div
-                key={item.title}
-                initial={{ opacity: 0, x: -20 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: i * 0.1 }}
-                className="p-6 bg-white border border-slate-100 rounded-[2rem] shadow-sm hover:shadow-xl transition-all duration-300 flex items-start gap-5 group"
-              >
-                <div className={`w-16 h-16 ${item.color} rounded-2xl flex items-center justify-center text-white shrink-0 shadow-lg group-hover:scale-110 transition-transform`}>
-                  <item.icon size={26} />
-                </div>
-                <div>
-                  <h3 className="text-lg font-black text-slate-900 uppercase tracking-tight">{item.title}</h3>
-                  <p className="text-slate-500 font-medium font-outfit">{item.desc}</p>
-                </div>
-              </motion.div>
-            ))}
-          </div>
-
-          {/* Form Column */}
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="lg:col-span-8 p-10 md:p-14 bg-slate-50 border border-slate-100 rounded-[3rem] shadow-xl"
-          >
-            <h2 className="text-3xl font-black text-slate-900 mb-10 flex items-center gap-4">
-              <span className="p-3 bg-primary-600 rounded-2xl shadow-lg shadow-primary-600/30 text-white">
-                <CalendarCheck size={24} />
-              </span>
-              Request A Slot
-            </h2>
-
-            <form onSubmit={handleSubmit} className="space-y-6">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className="space-y-2">
-                  <label className="text-[10px] font-black text-slate-400 ml-1 uppercase tracking-[2px]">Patient Name</label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="Full name"
-                    value={formState.name}
-                    onChange={(e) => setFormState({ ...formState, name: e.target.value })}
-                    className="w-full px-6 py-4 bg-white border border-slate-200 rounded-2xl font-medium text-slate-900 placeholder:text-slate-300 focus:outline-none focus:border-primary-500 transition-colors"
-                  />
-                </div>
-                <div className="space-y-2">
-                  <label className="text-[10px] font-black text-slate-400 ml-1 uppercase tracking-[2px]">Phone Number</label>
-                  <input
-                    type="tel"
-                    required
-                    placeholder="+91 000-000-0000"
-                    value={formState.phone}
-                    onChange={(e) => setFormState({ ...formState, phone: e.target.value })}
-                    className="w-full px-6 py-4 bg-white border border-slate-200 rounded-2xl font-medium text-slate-900 placeholder:text-slate-300 focus:outline-none focus:border-primary-500 transition-colors"
-                  />
-                </div>
-                <div className="space-y-2">
-                  <label className="text-[10px] font-black text-slate-400 ml-1 uppercase tracking-[2px]">Department</label>
-                  <select
-                    required
-                    value={formState.department}
-                    onChange={(e) => setFormState({ ...formState, department: e.target.value })}
-                    className="w-full px-6 py-4 bg-white border border-slate-200 rounded-2xl font-medium text-slate-900 focus:outline-none focus:border-primary-500 transition-colors"
-                  >
-                    <option value="">Select a department</option>
-                    {departments.map((dept) => (
-                      <option key={dept} value={dept}>{dept}</option>
-                    ))}
-                  </select>
-                </div>
-                <div className="space-y-2">
-                  <label className="text-[10px] font-black text-slate-400 ml-1 uppercase tracking-[2px]">Preferred Date</label>
-                  <input
-                    type="date"
-                    required
-                    value={formState.date}
-                    onChange={(e) => setFormState({ ...formState, date: e.target.value })}
-                    className="w-full px-6 py-4 bg-white border border-slate-200 rounded-2xl font-medium text-slate-900 focus:outline-none focus:border-primary-500 transition-colors"
-                  />
-                </div>
+    <div className="bg-[#FAF9F6] min-h-screen">
+      {/* Deep Forest Institutional Header */}
+      <header className="bg-[#0F2F24] text-white pt-36 lg:pt-44 pb-16 lg:pb-20 border-b border-emerald-900">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid lg:grid-cols-12 gap-10 items-end">
+            <div className="lg:col-span-8 space-y-5">
+              <div className="flex items-center gap-3">
+                <span className="w-8 h-[1.5px] bg-emerald-400" />
+                <span className="text-[11px] font-bold uppercase tracking-[0.22em] text-emerald-300">
+                  Book A Consultation
+                </span>
               </div>
-
-              <div className="space-y-2">
-                <label className="text-[10px] font-black text-slate-400 ml-1 uppercase tracking-[2px]">Reason For Visit</label>
-                <textarea
-                  rows={4}
-                  placeholder="Briefly describe your symptoms or concern"
-                  value={formState.message}
-                  onChange={(e) => setFormState({ ...formState, message: e.target.value })}
-                  className="w-full px-6 py-4 bg-white border border-slate-200 rounded-2xl font-medium text-slate-900 placeholder:text-slate-300 focus:outline-none focus:border-primary-500 transition-colors resize-none"
-                />
-              </div>
-
-              <button
-                type="submit"
-                className="w-full md:w-auto px-10 py-5 bg-primary-600 text-white rounded-2xl font-black uppercase tracking-widest text-sm shadow-lg shadow-primary-600/30 hover:bg-primary-700 transition-all duration-300 flex items-center justify-center gap-3 group"
+              <motion.h1
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.4 }}
+                className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-[-0.03em] leading-[1.06]"
               >
-                {isSent ? (
-                  <>
-                    Request Received
-                    <Check size={22} />
-                  </>
-                ) : (
-                  <>
-                    Request Appointment
-                    <Send size={22} className="-rotate-45 group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
-                  </>
-                )}
-              </button>
-
-              <p className="text-xs text-slate-400 font-medium pt-2">
-                For urgent medical concerns, please call the hospital directly instead of using this form.
+                Doctor <span className="text-emerald-300">Appointment</span>
+              </motion.h1>
+              <p className="text-base sm:text-lg text-emerald-100/80 max-w-2xl leading-relaxed">
+                Request a consultation with our physicians. Share your preferred department and date below and our front desk will confirm your slot over the phone.
               </p>
+            </div>
+
+            <div className="lg:col-span-4 border border-white/15 bg-white/5 backdrop-blur-sm p-5 space-y-1.5">
+              <span className="block font-mono text-[10px] uppercase tracking-[0.16em] text-emerald-300/80">
+                Front Desk Helpline
+              </span>
+              <a
+                href="tel:+917396530710"
+                className="block text-xl font-bold tracking-tight text-white hover:text-emerald-300 transition-colors tabular-nums"
+              >
+                +91 7396530710
+              </a>
+              <span className="block text-xs text-emerald-100/70">
+                Direct booking &amp; urgent enquiries
+              </span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 lg:py-20">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+          {/* Sticky Info Sidebar */}
+          <aside className="lg:col-span-4 lg:sticky lg:top-28 space-y-6">
+            <div className="border border-slate-200 bg-white divide-y divide-slate-200">
+              <div className="p-6 space-y-2">
+                <div className="flex items-center gap-2 text-emerald-800">
+                  <Phone size={15} strokeWidth={1.7} />
+                  <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em]">
+                    Call To Book
+                  </span>
+                </div>
+                <a
+                  href="tel:+917396530710"
+                  className="block text-lg font-bold tracking-tight text-slate-950 hover:text-emerald-800 transition-colors tabular-nums"
+                >
+                  +91 7396530710
+                </a>
+                <p className="text-xs text-slate-500">Speak directly with the hospital front desk.</p>
+              </div>
+
+              <div className="p-6 space-y-2.5">
+                <div className="flex items-center gap-2 text-emerald-800">
+                  <Clock size={15} strokeWidth={1.7} />
+                  <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em]">
+                    OPD Timings
+                  </span>
+                </div>
+                <div className="space-y-1.5 text-sm">
+                  <div className="flex justify-between gap-4">
+                    <span className="text-slate-500">Mon &ndash; Fri</span>
+                    <span className="font-semibold text-slate-950 tabular-nums">9:00 AM &ndash; 4:00 PM</span>
+                  </div>
+                  <div className="flex justify-between gap-4">
+                    <span className="text-slate-500">Saturday</span>
+                    <span className="font-semibold text-slate-950 tabular-nums">9:00 AM &ndash; 1:00 PM</span>
+                  </div>
+                  <div className="flex justify-between gap-4">
+                    <span className="text-slate-500">Sunday</span>
+                    <span className="font-semibold text-slate-600">Emergency Only</span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="p-6 space-y-2">
+                <div className="flex items-center gap-2 text-emerald-800">
+                  <Stethoscope size={15} strokeWidth={1.7} />
+                  <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em]">
+                    Walk-Ins
+                  </span>
+                </div>
+                <p className="text-sm text-slate-600 leading-relaxed">
+                  Walk-in patients are accepted during OPD hours, subject to physician availability.
+                </p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 border border-slate-200 bg-white divide-y divide-slate-200">
+              <Link
+                to="/hospital/opd"
+                className="px-6 py-4 flex items-center justify-between text-sm font-semibold text-slate-800 hover:bg-[#F4F7F5] hover:text-emerald-900 transition-colors"
+              >
+                <span>View OPD Services</span>
+                <ArrowRight size={15} />
+              </Link>
+              <Link
+                to="/hospital/ipd"
+                className="px-6 py-4 flex items-center justify-between text-sm font-semibold text-slate-800 hover:bg-[#F4F7F5] hover:text-emerald-900 transition-colors"
+              >
+                <span>View IPD Wards</span>
+                <ArrowRight size={15} />
+              </Link>
+            </div>
+          </aside>
+
+          {/* Editorial Appointment Request Form */}
+          <motion.section
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.35 }}
+            className="lg:col-span-8 border border-slate-200 bg-white p-8 sm:p-10 lg:p-12"
+          >
+            <div className="pb-6 mb-8 border-b border-slate-200 flex items-start justify-between gap-4">
+              <div>
+                <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-emerald-800">
+                  Out-Patient Consultation
+                </p>
+                <h2 className="mt-1.5 text-2xl sm:text-3xl font-bold tracking-tight text-slate-950">
+                  Request A Slot
+                </h2>
+              </div>
+              <CalendarCheck size={24} strokeWidth={1.5} className="text-emerald-800/50 shrink-0 mt-1" />
+            </div>
+
+            <form onSubmit={handleSubmit} className="space-y-10">
+              {/* Section 01: Patient Details */}
+              <div className="space-y-5">
+                <div className="flex items-center gap-3 pb-2 border-b border-slate-100">
+                  <span className="font-mono text-[11px] font-bold text-emerald-800 tabular-nums">01</span>
+                  <h3 className="text-xs font-bold uppercase tracking-[0.14em] text-slate-700">
+                    Patient Information
+                  </h3>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div>
+                    <label htmlFor="appt-name" className={labelClass}>
+                      Patient Name <span className="text-emerald-700">*</span>
+                    </label>
+                    <input
+                      id="appt-name"
+                      type="text"
+                      required
+                      placeholder="Full name"
+                      value={formState.name}
+                      onChange={(e) => setFormState({ ...formState, name: e.target.value })}
+                      className={inputClass}
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="appt-phone" className={labelClass}>
+                      Phone Number <span className="text-emerald-700">*</span>
+                    </label>
+                    <input
+                      id="appt-phone"
+                      type="tel"
+                      required
+                      placeholder="+91 00000 00000"
+                      value={formState.phone}
+                      onChange={(e) => setFormState({ ...formState, phone: e.target.value })}
+                      className={inputClass}
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Section 02: Slot Preference */}
+              <div className="space-y-5">
+                <div className="flex items-center gap-3 pb-2 border-b border-slate-100">
+                  <span className="font-mono text-[11px] font-bold text-emerald-800 tabular-nums">02</span>
+                  <h3 className="text-xs font-bold uppercase tracking-[0.14em] text-slate-700">
+                    Consultation Details
+                  </h3>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div>
+                    <label htmlFor="appt-dept" className={labelClass}>
+                      Department <span className="text-emerald-700">*</span>
+                    </label>
+                    <select
+                      id="appt-dept"
+                      required
+                      value={formState.department}
+                      onChange={(e) => setFormState({ ...formState, department: e.target.value })}
+                      className={inputClass}
+                    >
+                      <option value="">Select a department</option>
+                      {departments.map((dept) => (
+                        <option key={dept} value={dept}>{dept}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label htmlFor="appt-date" className={labelClass}>
+                      Preferred Date <span className="text-emerald-700">*</span>
+                    </label>
+                    <input
+                      id="appt-date"
+                      type="date"
+                      required
+                      value={formState.date}
+                      onChange={(e) => setFormState({ ...formState, date: e.target.value })}
+                      className={inputClass}
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label htmlFor="appt-reason" className={labelClass}>
+                    Reason for Visit
+                  </label>
+                  <textarea
+                    id="appt-reason"
+                    rows={4}
+                    placeholder="Briefly describe your symptoms or concern"
+                    value={formState.message}
+                    onChange={(e) => setFormState({ ...formState, message: e.target.value })}
+                    className={`${inputClass} resize-none`}
+                  />
+                </div>
+              </div>
+
+              {/* Submit Row */}
+              <div className="pt-6 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+                <button
+                  type="submit"
+                  className="inline-flex items-center justify-center gap-2.5 px-8 py-4 bg-[#0F2F24] text-white text-sm font-semibold hover:bg-emerald-800 transition-colors cursor-pointer shrink-0"
+                >
+                  {isSent ? (
+                    <>
+                      <Check size={17} />
+                      <span>Request Received</span>
+                    </>
+                  ) : (
+                    <>
+                      <span>Request Appointment</span>
+                      <Send size={16} />
+                    </>
+                  )}
+                </button>
+
+                <p className="text-xs text-slate-500 leading-relaxed max-w-md sm:text-right">
+                  For urgent medical concerns, please call the hospital directly instead of submitting this form.
+                </p>
+              </div>
             </form>
-          </motion.div>
+          </motion.section>
         </div>
       </div>
     </div>
