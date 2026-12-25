@@ -148,198 +148,254 @@ const Navbar = () => {
     setActiveDropdown(prev => prev === name ? null : name)
   }
 
+  const isRightAligned = (name) => name === 'NCH' || name === 'IQAC'
+
   return (
-    <nav id="main-navbar" ref={navRef} className={`fixed top-0 w-full z-50 transition-all duration-300 ${scrolled ? 'glass py-2' : 'bg-slate-900/40 backdrop-blur-sm py-3'}`}>
-      <div className="w-full px-4 sm:px-6 lg:px-8 2xl:px-12">
-        <div className="flex justify-between items-center gap-8">
-          <div className="flex items-center shrink-0">
-            <Link to="/" className="flex items-center gap-3">
-              <img src={logoImg} alt="SVHMCH Logo" className="h-16 md:h-20 2xl:h-28 min-[1800px]:h-32 w-20 md:w-24 2xl:w-32 min-[1800px]:w-40 object-contain shrink-0 rounded-xl" />
-              <div className="flex flex-col">
-                <span className={`font-black text-lg md:text-xl 2xl:text-2xl min-[1800px]:text-3xl leading-tight tracking-tight uppercase whitespace-nowrap ${scrolled ? 'text-slate-900' : 'text-white'}`}>
-                  Sri Venkateswara<span className="text-primary-500"> Homoeopathy</span>
-                </span>
-                <span className={`text-sm md:text-base 2xl:text-base min-[1800px]:text-lg font-black uppercase tracking-[2px] whitespace-nowrap text-white`}>
-                  Medical College & Hospital
-                </span>
-              </div>
-            </Link>
-          </div>
+    <nav
+      id="main-navbar"
+      ref={navRef}
+      className={`fixed top-0 inset-x-0 z-50 transition-all duration-300 ${
+        scrolled
+          ? 'bg-[#0F2F24] border-b border-emerald-900 shadow-lg shadow-black/15 py-2'
+          : 'bg-[#0F2F24]/92 backdrop-blur-md border-b border-white/10 py-2.5'
+      }`}
+    >
+      <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-between gap-4">
+          {/* Brand */}
+          <Link to="/" className="flex items-center gap-2.5 shrink-0 min-w-0">
+            <img
+              src={logoImg}
+              alt="SVHMCH Logo"
+              className="h-11 sm:h-12 w-auto object-contain shrink-0"
+            />
+            <div className="flex flex-col leading-none">
+              <span className="font-bold text-xs sm:text-sm xl:text-[13px] 2xl:text-[15px] tracking-tight uppercase whitespace-nowrap text-white">
+                Sri Venkateswara{' '}
+                <span className="text-emerald-300">Homoeopathy</span>
+              </span>
+              <span className="text-[9px] sm:text-[10px] font-semibold uppercase tracking-[0.14em] whitespace-nowrap text-emerald-100/75 mt-1">
+                Medical College &amp; Hospital
+              </span>
+            </div>
+          </Link>
 
-          {/* Desktop Nav */}
-          <div className="hidden xl:flex items-center gap-4 2xl:gap-6 min-[1800px]:gap-8">
-            {navLinks.map((link) => (
-              <div
-                key={link.name}
-                className="relative mt-1"
-                onMouseEnter={() => link.subLinks && setActiveDropdown(link.name)}
-                onMouseLeave={() => link.subLinks && setActiveDropdown(null)}
-              >
-                {link.subLinks ? (
-                  <button
-                    onClick={() => toggleDropdown(link.name)}
-                    className={`flex items-center gap-1 whitespace-nowrap text-sm 2xl:text-base min-[1800px]:text-lg font-black uppercase tracking-widest transition-colors duration-200 ${scrolled ? 'text-slate-700 hover:text-primary-600' : 'text-white/90 hover:text-white'}`}
-                  >
-                    {link.name}
-                    <ChevronDown
-                      size={16}
-                      className={`opacity-50 transition-transform duration-300 ${activeDropdown === link.name ? 'rotate-180' : ''}`}
-                    />
-                  </button>
-                ) : (
-                  <Link
-                    to={link.href}
-                    className={`flex items-center gap-1 whitespace-nowrap text-sm 2xl:text-base min-[1800px]:text-lg font-black uppercase tracking-widest transition-colors duration-200 ${scrolled ? 'text-slate-700 hover:text-primary-600' : 'text-white/90 hover:text-white'}`}
-                  >
-                    {link.name}
-                  </Link>
-                )}
-
-                {/* Dropdown */}
-                <AnimatePresence>
-                  {link.subLinks && activeDropdown === link.name && (
-                    <motion.div
-                      initial={{ opacity: 0, y: 8 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: 8 }}
-                      transition={{ duration: 0.18 }}
-                      className="absolute top-full left-1/2 -translate-x-1/2 mt-3 w-64 z-50"
+          {/* Desktop Nav — Compact & Guaranteed to Fit on All Desktop Widths */}
+          <div className="hidden xl:flex items-center gap-3.5 2xl:gap-5">
+            {navLinks.map((link) => {
+              const isActive =
+                link.href === '/'
+                  ? location.pathname === '/'
+                  : location.pathname.startsWith(link.href)
+              return (
+                <div
+                  key={link.name}
+                  className="relative"
+                  onMouseEnter={() => link.subLinks && setActiveDropdown(link.name)}
+                  onMouseLeave={() => {
+                    if (link.subLinks) {
+                      setActiveDropdown(null)
+                      setActiveSubDropdown(null)
+                    }
+                  }}
+                >
+                  {link.subLinks ? (
+                    <button
+                      type="button"
+                      onClick={() => toggleDropdown(link.name)}
+                      className={`flex items-center gap-1 py-2 whitespace-nowrap text-[11px] 2xl:text-xs font-semibold uppercase tracking-[0.09em] transition-colors cursor-pointer ${
+                        isActive || activeDropdown === link.name
+                          ? 'text-emerald-300'
+                          : 'text-white/90 hover:text-emerald-300'
+                      }`}
                     >
-                      <div className={`bg-white rounded-3xl shadow-2xl border border-slate-100 p-2 ${link.subLinks.some((s) => s.subLinks) ? 'overflow-visible' : 'overflow-y-auto max-h-[70vh]'}`}>
-                        {link.subLinks.map((sub) => {
-                          const subClass = 'block px-4 py-4 text-xs font-black uppercase tracking-widest text-slate-500 hover:text-primary-600 hover:bg-primary-50 rounded-2xl transition-all'
-
-                          if (sub.subLinks) {
-                            return (
-                              <div
-                                key={sub.name}
-                                className="relative"
-                                onMouseEnter={() => setActiveSubDropdown(sub.name)}
-                                onMouseLeave={() => setActiveSubDropdown(null)}
-                              >
-                                <Link
-                                  to={sub.href}
-                                  onClick={() => {
-                                    setActiveDropdown(null)
-                                    setActiveSubDropdown(null)
-                                  }}
-                                  className={`${subClass} flex items-center justify-between gap-2 ${activeSubDropdown === sub.name ? 'text-primary-600 bg-primary-50' : ''}`}
-                                >
-                                  {sub.name}
-                                  <ChevronRight size={12} className="opacity-50 shrink-0" />
-                                </Link>
-
-                                <AnimatePresence>
-                                  {activeSubDropdown === sub.name && (
-                                    <motion.div
-                                      initial={{ opacity: 0, x: -8 }}
-                                      animate={{ opacity: 1, x: 0 }}
-                                      exit={{ opacity: 0, x: -8 }}
-                                      transition={{ duration: 0.15 }}
-                                      className="absolute top-0 left-full pl-3 w-60 z-50"
-                                    >
-                                      <div className="bg-white rounded-3xl shadow-2xl border border-slate-100 p-2">
-                                        {sub.subLinks.map((item) => (
-                                          <Link
-                                            key={item.name}
-                                            to={item.href}
-                                            onClick={() => {
-                                              setActiveDropdown(null)
-                                              setActiveSubDropdown(null)
-                                            }}
-                                            className={subClass}
-                                          >
-                                            {item.name}
-                                          </Link>
-                                        ))}
-                                      </div>
-                                    </motion.div>
-                                  )}
-                                </AnimatePresence>
-                              </div>
-                            )
-                          }
-
-                          return sub.external ? (
-                            <a
-                              key={sub.name}
-                              href={sub.href}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              onClick={() => setActiveDropdown(null)}
-                              className={subClass}
-                            >
-                              {sub.name}
-                            </a>
-                          ) : (
-                            <Link
-                              key={sub.name}
-                              to={sub.href}
-                              onClick={() => setActiveDropdown(null)}
-                              className={subClass}
-                            >
-                              {sub.name}
-                            </Link>
-                          )
-                        })}
-                      </div>
-                    </motion.div>
+                      <span>{link.name}</span>
+                      <ChevronDown
+                        size={13}
+                        className={`opacity-70 transition-transform duration-200 ${
+                          activeDropdown === link.name ? 'rotate-180' : ''
+                        }`}
+                      />
+                    </button>
+                  ) : (
+                    <Link
+                      to={link.href}
+                      className={`flex items-center py-2 whitespace-nowrap text-[11px] 2xl:text-xs font-semibold uppercase tracking-[0.09em] transition-colors ${
+                        isActive
+                          ? 'text-emerald-300'
+                          : 'text-white/90 hover:text-emerald-300'
+                      }`}
+                    >
+                      {link.name}
+                    </Link>
                   )}
-                </AnimatePresence>
-              </div>
-            ))}
+
+                  {/* Refined Institutional Dropdown */}
+                  <AnimatePresence>
+                    {link.subLinks && activeDropdown === link.name && (
+                      <motion.div
+                        initial={{ opacity: 0, y: 6 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: 6 }}
+                        transition={{ duration: 0.15 }}
+                        className={`absolute top-full pt-2.5 w-60 z-50 ${
+                          isRightAligned(link.name) ? 'right-0' : 'left-0'
+                        }`}
+                      >
+                        <div
+                          className={`bg-white border border-slate-200 border-t-2 border-t-emerald-700 shadow-xl shadow-slate-900/15 py-1.5 ${
+                            link.subLinks.some((s) => s.subLinks)
+                              ? 'overflow-visible'
+                              : 'overflow-y-auto max-h-[70vh]'
+                          }`}
+                        >
+                          {link.subLinks.map((sub) => {
+                            const subClass =
+                              'block px-4 py-2.5 text-[12px] font-medium text-slate-700 hover:text-emerald-900 hover:bg-[#F4F7F5] transition-colors'
+
+                            if (sub.subLinks) {
+                              return (
+                                <div
+                                  key={sub.name}
+                                  className="relative"
+                                  onMouseEnter={() => setActiveSubDropdown(sub.name)}
+                                  onMouseLeave={() => setActiveSubDropdown(null)}
+                                >
+                                  <Link
+                                    to={sub.href}
+                                    onClick={() => {
+                                      setActiveDropdown(null)
+                                      setActiveSubDropdown(null)
+                                    }}
+                                    className={`${subClass} flex items-center justify-between gap-2 ${
+                                      activeSubDropdown === sub.name
+                                        ? 'text-emerald-900 bg-[#F4F7F5]'
+                                        : ''
+                                    }`}
+                                  >
+                                    <span>{sub.name}</span>
+                                    <ChevronRight size={13} className="text-slate-400 shrink-0" />
+                                  </Link>
+
+                                  <AnimatePresence>
+                                    {activeSubDropdown === sub.name && (
+                                      <motion.div
+                                        initial={{ opacity: 0, x: -6 }}
+                                        animate={{ opacity: 1, x: 0 }}
+                                        exit={{ opacity: 0, x: -6 }}
+                                        transition={{ duration: 0.14 }}
+                                        className="absolute top-0 left-full pl-1 w-56 z-50"
+                                      >
+                                        <div className="bg-white border border-slate-200 border-t-2 border-t-emerald-700 shadow-xl shadow-slate-900/15 py-1.5">
+                                          {sub.subLinks.map((item) => (
+                                            <Link
+                                              key={item.name}
+                                              to={item.href}
+                                              onClick={() => {
+                                                setActiveDropdown(null)
+                                                setActiveSubDropdown(null)
+                                              }}
+                                              className={subClass}
+                                            >
+                                              {item.name}
+                                            </Link>
+                                          ))}
+                                        </div>
+                                      </motion.div>
+                                    )}
+                                  </AnimatePresence>
+                                </div>
+                              )
+                            }
+
+                            return sub.external ? (
+                              <a
+                                key={sub.name}
+                                href={sub.href}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                onClick={() => setActiveDropdown(null)}
+                                className={subClass}
+                              >
+                                {sub.name}
+                              </a>
+                            ) : (
+                              <Link
+                                key={sub.name}
+                                to={sub.href}
+                                onClick={() => setActiveDropdown(null)}
+                                className={subClass}
+                              >
+                                {sub.name}
+                              </Link>
+                            )
+                          })}
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+              )
+            })}
           </div>
 
           {/* Mobile Hamburger */}
-          <div className="xl:hidden">
-            <button onClick={() => setIsOpen(!isOpen)} className={`p-2 rounded-lg ${scrolled ? 'text-slate-600' : 'text-white'}`}>
-              {isOpen ? <X size={28} /> : <Menu size={28} />}
+          <div className="xl:hidden shrink-0">
+            <button
+              type="button"
+              onClick={() => setIsOpen(!isOpen)}
+              aria-label="Toggle navigation menu"
+              className="p-2 text-white hover:text-emerald-300 transition-colors cursor-pointer"
+            >
+              {isOpen ? <X size={24} /> : <Menu size={24} />}
             </button>
           </div>
         </div>
       </div>
 
-      {/* Mobile Menu */}
+      {/* Scrollable Mobile Menu */}
       <AnimatePresence>
         {isOpen && (
           <motion.div
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
-            className="xl:hidden glass border-t border-slate-100 overflow-hidden"
+            transition={{ duration: 0.2 }}
+            className="xl:hidden bg-[#0F2F24] border-t border-white/10 overflow-hidden"
           >
-            <div className="px-4 pt-2 pb-10 space-y-1">
+            <div className="max-h-[calc(100vh-72px)] overflow-y-auto px-4 sm:px-6 pt-3 pb-8 divide-y divide-white/10">
               {navLinks.map((link) => (
-                <div key={link.name}>
+                <div key={link.name} className="py-2">
                   <Link
                     to={link.href}
                     onClick={() => setIsOpen(false)}
-                    className="block px-3 py-5 text-base font-black uppercase tracking-widest text-slate-900 border-b border-slate-50"
+                    className="block py-2.5 text-xs font-bold uppercase tracking-[0.14em] text-white hover:text-emerald-300 transition-colors"
                   >
                     {link.name}
                   </Link>
                   {link.subLinks && (
-                    <div className="grid grid-cols-1 gap-2 pl-6 py-2 bg-slate-50/50 rounded-2xl mt-1">
+                    <div className="pl-4 pb-2 space-y-1 border-l border-emerald-700/60 ml-1 mt-1">
                       {link.subLinks.map((sub) => {
-                        const subClass = 'text-xs font-black uppercase tracking-wider text-slate-500 py-3 border-b border-white last:border-none'
+                        const subClass =
+                          'block text-xs font-medium text-emerald-100/75 hover:text-white py-1.5 transition-colors'
 
                         if (sub.subLinks) {
                           return (
-                            <div key={sub.name} className="border-b border-white last:border-none">
+                            <div key={sub.name} className="space-y-1">
                               <Link
                                 to={sub.href}
                                 onClick={() => setIsOpen(false)}
-                                className="block text-xs font-black uppercase tracking-wider text-slate-500 py-3"
+                                className={subClass}
                               >
                                 {sub.name}
                               </Link>
-                              <div className="flex flex-col pl-4 pb-2">
+                              <div className="pl-3 space-y-1 border-l border-white/10">
                                 {sub.subLinks.map((item) => (
                                   <Link
                                     key={item.name}
                                     to={item.href}
                                     onClick={() => setIsOpen(false)}
-                                    className="text-xs font-bold uppercase tracking-wider text-slate-400 py-2"
+                                    className="block text-[11px] text-emerald-200/65 hover:text-white py-1 transition-colors"
                                   >
                                     {item.name}
                                   </Link>

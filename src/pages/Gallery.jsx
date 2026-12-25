@@ -3,15 +3,6 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { X, ChevronLeft, ChevronRight, Camera, Image as ImageIcon, Play } from 'lucide-react'
 import collegeBuildingImg from '../assets/CollegeBuilding.jpeg'
 
-/*
- * Camp media folders live in src/assets/camp-<slug>/ and department photo
- * folders in src/assets/dept-<slug>/ — every image and video in the folder is
- * picked up automatically, so adding one is just dropping the file in. Folder
- * names must not contain spaces or newlines.
- *
- * Photos are captioned "<title> (n)" by default. To give one a real caption,
- * pass a `titles` map keyed by the exact file name, as the hospital folder does.
- */
 const VIDEO_EXTENSIONS = /\.(mp4|webm|mov|m4v)$/i
 
 const loadCampFolder = (modules, title, titles = {}) =>
@@ -55,7 +46,6 @@ const muthirevulaOpdPhotos = loadCampFolder(
   'Peripheral Homoeopathy OPD, Muthirevula'
 )
 
-// Captions for the hospital/campus facility photos, keyed by file name
 const hospitalPhotoTitles = {
   'WhatsApp Image 2026-08-11 at 12.21.58 PM.jpeg': 'Physiology & Bio-Chemistry Lab',
   'WhatsApp Image 2026-08-11 at 12.22.05 PM.jpeg': 'Hospital IPD',
@@ -94,20 +84,16 @@ const kanipakamOpeningCeremonyPhotos = loadCampFolder(
   kanipakamPhotoTitles
 )
 
-/*
- * Gallery sections. Each section renders its own heading + grid,
- * and gets a filter pill at the top of the page.
- *
- * To add photos: drop the files into /public/gallery/ and add an entry to the
- * relevant section's `images` array, e.g.
- *   { src: '/gallery/camp-2026.jpg', title: 'Free Medical Camp 2026' }
- */
 const gallerySections = [
   {
+    id: 'kanipakam',
+    tabLabel: 'Kanipakam Ceremony',
     name: 'Homoeopathy Medical Camp Opening Ceremony by EO sir, Kanipakam Temple',
     images: kanipakamOpeningCeremonyPhotos,
   },
   {
+    id: 'camps',
+    tabLabel: 'Camp Photos',
     name: 'Camp Photos',
     description: 'Free medical camps and community outreach conducted by our doctors and students.',
     groups: [
@@ -129,6 +115,8 @@ const gallerySections = [
     ],
   },
   {
+    id: 'peripheral-opd',
+    tabLabel: 'Peripheral OPD',
     name: 'Peripheral OPD',
     description: 'Peripheral outpatient departments run by the college in surrounding villages.',
     groups: [
@@ -140,6 +128,8 @@ const gallerySections = [
     ],
   },
   {
+    id: 'hospital',
+    tabLabel: 'Hospital & Campus',
     name: 'Sri Venkateswara Homoeopathy Hospital',
     images: [
       { src: collegeBuildingImg, title: 'College Building', type: 'image' },
@@ -148,21 +138,21 @@ const gallerySections = [
   },
 ]
 
-const categories = ['All', ...gallerySections.map((section) => section.name)]
-
-// A section either holds images directly or splits them into named groups (one per camp)
 const groupsOf = (section) => section.groups ?? [{ name: null, images: section.images ?? [] }]
+const countSectionMedia = (section) =>
+  groupsOf(section).reduce((sum, g) => sum + g.images.length, 0)
+
+const totalMediaCount = gallerySections.reduce((sum, s) => sum + countSectionMedia(s), 0)
 
 const Gallery = () => {
-  const [activeCategory, setActiveCategory] = useState('All')
+  const [activeId, setActiveId] = useState('all')
   const [lightboxIndex, setLightboxIndex] = useState(null)
 
   const visibleSections =
-    activeCategory === 'All'
+    activeId === 'all'
       ? gallerySections
-      : gallerySections.filter((section) => section.name === activeCategory)
+      : gallerySections.filter((section) => section.id === activeId)
 
-  // Flat list of everything on screen, so the lightbox can walk across sections
   const visibleImages = visibleSections.flatMap((section) =>
     groupsOf(section).flatMap((group) =>
       group.images.map((image) => ({ ...image, category: group.name || section.name }))
@@ -175,7 +165,6 @@ const Gallery = () => {
   const showNext = () =>
     setLightboxIndex((i) => (i === null ? i : (i + 1) % visibleImages.length))
 
-  // Keyboard navigation + scroll lock while the lightbox is open
   useEffect(() => {
     if (lightboxIndex === null) return
 
@@ -195,142 +184,190 @@ const Gallery = () => {
     }
   }, [lightboxIndex, visibleImages.length])
 
+  const tabs = [
+    { id: 'all', label: 'All Media', count: totalMediaCount },
+    ...gallerySections.map((s) => ({
+      id: s.id,
+      label: s.tabLabel,
+      count: countSectionMedia(s),
+    })),
+  ]
+
   return (
-    <div className="pt-32 pb-24 bg-white min-h-screen">
-      <div className="section-container">
-        {/* Header Section */}
-        <div className="max-w-4xl mx-auto text-center mb-16 space-y-6">
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            className="inline-flex items-center gap-2 px-4 py-1.5 bg-primary-100/50 text-primary-700 rounded-full font-black text-xs uppercase tracking-widest border border-primary-200"
-          >
-            <Camera size={14} />
-            Life at SVHMCH
-          </motion.div>
-          <motion.h1
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="text-6xl md:text-8xl font-black text-slate-900 leading-tight"
-          >
-            Photo <span className="text-primary-600">Gallery</span>
-          </motion.h1>
-          <p className="text-xl text-slate-500 font-medium max-w-3xl mx-auto leading-relaxed">
-            Moments from our campus, hospital, academic events and celebrations at Sri Venkateswara
-            Homoeopathy Medical College & Hospital.
-          </p>
+    <div className="bg-[#FAF9F6] min-h-screen">
+      {/* Deep Forest Institutional Header */}
+      <header className="bg-[#0F2F24] text-white pt-36 lg:pt-44 pb-16 lg:pb-20 border-b border-emerald-900">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid lg:grid-cols-12 gap-10 items-end">
+            <div className="lg:col-span-8 space-y-5">
+              <div className="flex items-center gap-3">
+                <span className="w-8 h-[1.5px] bg-emerald-400" />
+                <span className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.22em] text-emerald-300">
+                  <Camera size={13} />
+                  Life at SVHMCH
+                </span>
+              </div>
+              <motion.h1
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.4 }}
+                className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-[-0.03em] leading-[1.06]"
+              >
+                Photo <span className="text-emerald-300">Gallery</span>
+              </motion.h1>
+              <p className="text-base sm:text-lg text-emerald-100/80 max-w-2xl leading-relaxed">
+                Moments from our campus, teaching hospital, medical outreach camps, and academic programmes at Sri Venkateswara Homoeopathy Medical College &amp; Hospital.
+              </p>
+            </div>
+
+            <div className="lg:col-span-4 grid grid-cols-2 divide-x divide-white/15 border border-white/15 bg-white/5 backdrop-blur-sm">
+              <div className="px-5 py-4">
+                <div className="text-2xl sm:text-3xl font-bold tracking-tight tabular-nums">
+                  {totalMediaCount}
+                </div>
+                <div className="mt-0.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-emerald-200/75">
+                  Photos &amp; Videos
+                </div>
+              </div>
+              <div className="px-5 py-4">
+                <div className="text-2xl sm:text-3xl font-bold tracking-tight tabular-nums">
+                  {String(gallerySections.length).padStart(2, '0')}
+                </div>
+                <div className="mt-0.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-emerald-200/75">
+                  Collections
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 lg:py-20 space-y-14">
+        {/* Clean Underline Category Tabs */}
+        <div className="border-b border-slate-200 overflow-x-auto">
+          <div className="flex items-center gap-6 sm:gap-8 whitespace-nowrap">
+            {tabs.map((tab) => {
+              const isActive = activeId === tab.id
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => {
+                    setActiveId(tab.id)
+                    setLightboxIndex(null)
+                  }}
+                  className={`relative pb-4 text-sm font-semibold flex items-center gap-2 transition-colors cursor-pointer ${
+                    isActive ? 'text-slate-950' : 'text-slate-500 hover:text-slate-800'
+                  }`}
+                >
+                  <span>{tab.label}</span>
+                  <span className={`font-mono text-[11px] tabular-nums ${isActive ? 'text-emerald-700' : 'text-slate-400'}`}>
+                    {String(tab.count).padStart(2, '0')}
+                  </span>
+                  {isActive && (
+                    <motion.span
+                      layoutId="gallery-filter-underline"
+                      transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                      className="absolute inset-x-0 -bottom-px h-[2px] bg-emerald-700"
+                    />
+                  )}
+                </button>
+              )
+            })}
+          </div>
         </div>
 
-        {/* Category Filters */}
-        <div className="flex flex-wrap justify-center gap-3 mb-14">
-          {categories.map((category) => (
-            <button
-              key={category}
-              onClick={() => {
-                setActiveCategory(category)
-                setLightboxIndex(null)
-              }}
-              className={`px-6 py-3 rounded-full text-[10px] font-black uppercase tracking-widest transition-all ${
-                activeCategory === category
-                  ? 'bg-primary-600 text-white shadow-lg shadow-primary-600/30'
-                  : 'bg-slate-100 text-slate-500 hover:bg-slate-200'
-              }`}
-            >
-              {category}
-            </button>
-          ))}
-        </div>
-
-        {/* Sections */}
+        {/* Gallery Sections */}
         <div className="space-y-20">
-          {visibleSections.map((section) => (
-            <section key={section.name} id={section.name.toLowerCase().replace(/\s+/g, '-')}>
-              {/* Section Heading */}
-              <div className="mb-10 max-w-3xl">
-                <h2 className="text-3xl md:text-4xl font-black text-slate-900 uppercase tracking-tight border-l-4 border-primary-600 pl-5">
-                  {section.name}
-                </h2>
-                {section.description && (
-                  <p className="text-base text-slate-500 font-medium leading-relaxed mt-4 pl-6">
-                    {section.description}
+          {visibleSections.map((section, sIndex) => (
+            <section key={section.id} id={section.id} className="space-y-10">
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-slate-200">
+                <div className="space-y-2 max-w-3xl">
+                  <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-emerald-800 tabular-nums">
+                    Collection {String(sIndex + 1).padStart(2, '0')} &middot; {countSectionMedia(section)} items
                   </p>
-                )}
+                  <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-950 leading-snug">
+                    {section.name}
+                  </h2>
+                  {section.description && (
+                    <p className="text-sm text-slate-600 leading-relaxed">
+                      {section.description}
+                    </p>
+                  )}
+                </div>
               </div>
 
               {groupsOf(section).some((group) => group.images.length > 0) ? (
                 <div className="space-y-14">
                   {groupsOf(section).map((group, groupIndex) => (
-                    <div key={group.name || groupIndex}>
+                    <div key={group.name || groupIndex} className="space-y-6">
                       {group.name && (
-                        <div className="mb-6 flex flex-wrap items-baseline gap-x-4 gap-y-2">
-                          <h3 className="text-xl md:text-2xl font-black text-slate-900 uppercase tracking-widest">
-                            {group.name}
+                        <div className="flex flex-wrap items-baseline justify-between gap-3">
+                          <h3 className="text-lg sm:text-xl font-bold tracking-tight text-slate-900 flex items-center gap-3">
+                            <span className="w-4 h-[2px] bg-emerald-700 shrink-0" />
+                            <span>{group.name}</span>
                           </h3>
-                          {group.description && (
-                            <p className="w-full text-sm text-slate-500 font-medium">
-                              {group.description}
-                            </p>
-                          )}
+                          <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-400 tabular-nums">
+                            {group.images.length} {group.images.length === 1 ? 'file' : 'files'}
+                          </span>
                         </div>
                       )}
 
-                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
                         {group.images.map((image) => (
-                          <motion.button
+                          <button
                             key={image.src}
-                            initial={{ opacity: 0, scale: 0.95 }}
-                            animate={{ opacity: 1, scale: 1 }}
-                            transition={{ duration: 0.25 }}
+                            type="button"
                             onClick={() =>
                               setLightboxIndex(
                                 visibleImages.findIndex((img) => img.src === image.src)
                               )
                             }
-                            className="group relative aspect-[4/3] overflow-hidden rounded-[2rem] bg-slate-100 border border-slate-200 shadow-lg text-left"
+                            className="group border border-slate-200 bg-white p-1.5 text-left hover:border-emerald-700/60 transition-colors cursor-pointer"
                           >
-                            {image.type === 'video' ? (
-                              <>
-                                {/* #t=0.5 nudges the browser to paint a real frame as the poster */}
-                                <video
-                                  src={`${image.src}#t=0.5`}
-                                  muted
-                                  playsInline
-                                  preload="metadata"
-                                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+                            <div className="relative aspect-[4/3] overflow-hidden bg-slate-100">
+                              {image.type === 'video' ? (
+                                <>
+                                  <video
+                                    src={`${image.src}#t=0.5`}
+                                    muted
+                                    playsInline
+                                    preload="metadata"
+                                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+                                  />
+                                  <div className="absolute inset-0 flex items-center justify-center bg-slate-900/20 group-hover:bg-slate-900/35 transition-colors">
+                                    <span className="w-14 h-14 bg-[#0F2F24]/90 backdrop-blur-sm border border-white/25 flex items-center justify-center text-white">
+                                      <Play size={22} fill="currentColor" />
+                                    </span>
+                                  </div>
+                                </>
+                              ) : (
+                                <img
+                                  src={image.src}
+                                  alt={image.title}
+                                  loading="lazy"
+                                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
                                 />
-                                <div className="absolute inset-0 flex items-center justify-center">
-                                  <span className="w-16 h-16 rounded-full bg-slate-900/60 backdrop-blur-sm flex items-center justify-center text-white">
-                                    <Play size={26} fill="currentColor" />
-                                  </span>
-                                </div>
-                              </>
-                            ) : (
-                              <img
-                                src={image.src}
-                                alt={image.title}
-                                loading="lazy"
-                                className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-                              />
-                            )}
-                            <div className="absolute inset-0 bg-gradient-to-t from-slate-900/80 via-slate-900/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-                            <div className="absolute bottom-0 left-0 right-0 p-6 translate-y-4 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-300">
-                              <span className="block text-[9px] font-black uppercase tracking-[2px] text-primary-400 mb-1">
-                                {group.name || section.name}
-                              </span>
-                              <span className="block text-sm font-black uppercase tracking-widest text-white">
+                              )}
+                            </div>
+                            <div className="px-2.5 py-2.5 flex items-center justify-between gap-3">
+                              <span className="text-xs font-semibold text-slate-800 group-hover:text-emerald-900 truncate transition-colors">
                                 {image.title}
                               </span>
+                              <span className="font-mono text-[10px] uppercase tracking-wider text-slate-400 shrink-0">
+                                {image.type === 'video' ? 'Video' : 'Photo'}
+                              </span>
                             </div>
-                          </motion.button>
+                          </button>
                         ))}
                       </div>
                     </div>
                   ))}
                 </div>
               ) : (
-                <div className="flex flex-col items-center justify-center gap-4 py-16 px-8 text-center bg-slate-50 border-2 border-dashed border-slate-200 rounded-[2rem]">
-                  <ImageIcon size={40} className="text-slate-300" />
-                  <p className="text-xs font-black uppercase tracking-widest text-slate-400">
+                <div className="flex flex-col items-center justify-center gap-3 py-16 px-8 text-center bg-white border border-dashed border-slate-300">
+                  <ImageIcon size={32} strokeWidth={1.5} className="text-slate-300" />
+                  <p className="font-mono text-xs font-semibold uppercase tracking-widest text-slate-400">
                     Photos coming soon
                   </p>
                 </div>
@@ -340,7 +377,7 @@ const Gallery = () => {
         </div>
       </div>
 
-      {/* Lightbox */}
+      {/* Institutional Lightbox */}
       <AnimatePresence>
         {lightboxIndex !== null && visibleImages[lightboxIndex] && (
           <motion.div
@@ -348,47 +385,54 @@ const Gallery = () => {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={closeLightbox}
-            className="fixed inset-0 z-[100] bg-slate-900/95 backdrop-blur-sm flex items-center justify-center p-4"
+            className="fixed inset-0 z-[100] bg-[#0A1F18]/95 backdrop-blur-sm flex items-center justify-center p-4"
           >
+            <div className="absolute top-5 left-6 font-mono text-xs font-semibold uppercase tracking-[0.16em] text-emerald-300 tabular-nums">
+              {String(lightboxIndex + 1).padStart(2, '0')} / {String(visibleImages.length).padStart(2, '0')}
+            </div>
+
             <button
+              type="button"
               onClick={closeLightbox}
               aria-label="Close"
-              className="absolute top-6 right-6 w-12 h-12 rounded-2xl bg-white/10 text-white flex items-center justify-center hover:bg-white/20 transition-colors"
+              className="absolute top-4 right-5 w-11 h-11 border border-white/20 bg-white/5 text-white flex items-center justify-center hover:bg-white/15 transition-colors cursor-pointer"
             >
-              <X size={24} />
+              <X size={20} />
             </button>
 
             {visibleImages.length > 1 && (
               <>
                 <button
+                  type="button"
                   onClick={(e) => {
                     e.stopPropagation()
                     showPrev()
                   }}
                   aria-label="Previous image"
-                  className="absolute left-4 md:left-8 w-12 h-12 rounded-2xl bg-white/10 text-white flex items-center justify-center hover:bg-white/20 transition-colors"
+                  className="absolute left-3 md:left-6 w-11 h-11 border border-white/20 bg-white/5 text-white flex items-center justify-center hover:bg-white/15 transition-colors cursor-pointer"
                 >
-                  <ChevronLeft size={24} />
+                  <ChevronLeft size={22} />
                 </button>
                 <button
+                  type="button"
                   onClick={(e) => {
                     e.stopPropagation()
                     showNext()
                   }}
                   aria-label="Next image"
-                  className="absolute right-4 md:right-8 w-12 h-12 rounded-2xl bg-white/10 text-white flex items-center justify-center hover:bg-white/20 transition-colors"
+                  className="absolute right-3 md:right-6 w-11 h-11 border border-white/20 bg-white/5 text-white flex items-center justify-center hover:bg-white/15 transition-colors cursor-pointer"
                 >
-                  <ChevronRight size={24} />
+                  <ChevronRight size={22} />
                 </button>
               </>
             )}
 
             <motion.div
               key={visibleImages[lightboxIndex].src}
-              initial={{ opacity: 0, scale: 0.96 }}
+              initial={{ opacity: 0, scale: 0.98 }}
               animate={{ opacity: 1, scale: 1 }}
               onClick={(e) => e.stopPropagation()}
-              className="max-w-5xl w-full flex flex-col items-center gap-6"
+              className="max-w-5xl w-full flex flex-col items-center gap-5"
             >
               {visibleImages[lightboxIndex].type === 'video' ? (
                 <video
@@ -396,20 +440,20 @@ const Gallery = () => {
                   controls
                   autoPlay
                   playsInline
-                  className="max-h-[75vh] w-auto max-w-full object-contain rounded-[1.5rem] shadow-2xl bg-black"
+                  className="max-h-[76vh] w-auto max-w-full object-contain bg-black border border-white/15"
                 />
               ) : (
                 <img
                   src={visibleImages[lightboxIndex].src}
                   alt={visibleImages[lightboxIndex].title}
-                  className="max-h-[75vh] w-auto max-w-full object-contain rounded-[1.5rem] shadow-2xl"
+                  className="max-h-[76vh] w-auto max-w-full object-contain border border-white/15"
                 />
               )}
-              <div className="text-center">
-                <span className="block text-[9px] font-black uppercase tracking-[3px] text-primary-400 mb-2">
+              <div className="text-center space-y-1">
+                <span className="block font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-emerald-300">
                   {visibleImages[lightboxIndex].category}
                 </span>
-                <span className="block text-sm font-black uppercase tracking-widest text-white">
+                <span className="block text-sm font-semibold text-white">
                   {visibleImages[lightboxIndex].title}
                 </span>
               </div>

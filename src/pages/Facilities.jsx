@@ -230,7 +230,7 @@ const Facilities = () => {
       </header>
 
       {/* Quick Section Jump Bar */}
-      <nav aria-label="Facility sections" className="bg-white border-b border-slate-200 sticky top-[76px] md:top-[84px] z-30">
+      <nav aria-label="Facility sections" className="bg-white border-b border-slate-200 sticky top-[64px] md:top-[68px] z-30">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 overflow-x-auto">
           <div className="flex items-center gap-6 sm:gap-8 h-12 whitespace-nowrap">
             {jumpLinks.map((item) => (

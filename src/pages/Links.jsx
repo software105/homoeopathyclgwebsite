@@ -1,121 +1,159 @@
 import React from 'react'
 import { motion } from 'framer-motion'
-import { Landmark, ShieldCheck, FlaskConical, GraduationCap, FileText, ExternalLink } from 'lucide-react'
+import {
+  Landmark, ShieldCheck, FlaskConical,
+  GraduationCap, FileText, ExternalLink, Info
+} from 'lucide-react'
 
 const links = [
   {
+    code: '01',
     title: 'Ministry of Ayush',
     subtitle: 'Government of India',
     description:
       'Apex body for the development of Ayurveda, Yoga & Naturopathy, Unani, Siddha and Homoeopathy systems of medicine in India.',
     href: 'https://main.ayush.gov.in',
-    icon: Landmark
+    icon: Landmark,
   },
   {
+    code: '02',
     title: 'National Commission for Homoeopathy',
     subtitle: 'NCH, New Delhi',
     description:
       'Regulatory body governing homoeopathic education and practice, including college recognition and registration standards.',
     href: 'https://nch.org.in',
-    icon: ShieldCheck
+    icon: ShieldCheck,
   },
   {
+    code: '03',
     title: 'Central Council for Research in Homoeopathy',
     subtitle: 'CCRH, Ministry of Ayush',
     description:
       'Autonomous research organisation conducting clinical, drug and fundamental research in Homoeopathy across India.',
     href: 'https://ccrhindia.ayush.gov.in',
-    icon: FlaskConical
+    icon: FlaskConical,
   },
   {
+    code: '04',
     title: 'Dr. NTR University of Health Sciences',
     subtitle: 'Vijayawada, Andhra Pradesh',
     description:
       'Our affiliating university — admissions, academic calendar, examination schedules, results and university notifications.',
     href: 'https://drntr.uhsap.in',
-    icon: GraduationCap
+    icon: GraduationCap,
   },
   {
+    code: '05',
     title: 'AACCC UG Information Bulletin',
     subtitle: 'AYUSH Admissions Central Counselling Committee',
     description:
       'Official information bulletin for UG AYUSH counselling — eligibility, seat matrix, counselling schedule and admission guidelines.',
     href: 'https://aaccc.gov.in/information-bulletin-ug/',
-    icon: FileText
-  }
+    icon: FileText,
+  },
 ]
 
 const Links = () => {
   return (
-    <div className="pt-32 pb-24 bg-slate-50 min-h-screen">
-      <div className="section-container">
-        <div className="max-w-3xl mx-auto text-center mb-16 space-y-4">
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            className="inline-flex items-center gap-2 px-4 py-1.5 bg-primary-100/50 text-primary-700 rounded-full font-black text-xs uppercase tracking-widest border border-primary-200"
-          >
-            Useful Links
-          </motion.div>
+    <div className="bg-[#FAF9F6] min-h-screen">
+      {/* Deep Forest Institutional Header */}
+      <header className="bg-[#0F2F24] text-white pt-36 lg:pt-44 pb-16 lg:pb-20 border-b border-emerald-900">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid lg:grid-cols-12 gap-10 items-end">
+            <div className="lg:col-span-8 space-y-5">
+              <div className="flex items-center gap-3">
+                <span className="w-8 h-[1.5px] bg-emerald-400" />
+                <span className="text-[11px] font-bold uppercase tracking-[0.22em] text-emerald-300">
+                  Useful Links
+                </span>
+              </div>
+              <motion.h1
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.4 }}
+                className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-[-0.03em] leading-[1.06]"
+              >
+                Government &amp; <span className="text-emerald-300">Official Links</span>
+              </motion.h1>
+              <p className="text-base sm:text-lg text-emerald-100/80 max-w-2xl leading-relaxed">
+                Direct access to the ministries, statutory councils, research bodies, and affiliating university that regulate and support homoeopathic education in India.
+              </p>
+            </div>
 
-          <motion.h1
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="text-4xl md:text-6xl font-black text-slate-900 leading-tight uppercase tracking-tighter"
-          >
-            Government & <span className="text-primary-600">Official Links</span>
-          </motion.h1>
-          <p className="text-slate-500 font-medium text-lg max-w-2xl mx-auto">
-            Quick access to the ministries, councils and universities that regulate and support homoeopathic
-            education in India. Each link opens the official website in a new tab.
-          </p>
+            <div className="lg:col-span-4 flex lg:justify-end">
+              <div className="border border-white/15 bg-white/5 px-5 py-4 text-left lg:text-right">
+                <span className="block font-mono text-[10px] uppercase tracking-[0.16em] text-emerald-300/80">
+                  Official Directory
+                </span>
+                <span className="block text-2xl font-bold tracking-tight tabular-nums">
+                  {String(links.length).padStart(2, '0')} Portals
+                </span>
+              </div>
+            </div>
+          </div>
         </div>
+      </header>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-5xl mx-auto">
-          {links.map((link, i) => {
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 lg:py-20 space-y-12">
+        {/* Clean Full-Width Architectural Directory Ledger (Zero Orphan Cards!) */}
+        <section className="border border-slate-200 bg-white divide-y divide-slate-200">
+          {links.map((link) => {
             const Icon = link.icon
+            const displayUrl = link.href.replace(/^https?:\/\//, '').replace(/\/$/, '')
             return (
-              <motion.a
-                key={link.title}
+              <a
+                key={link.code}
                 href={link.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: i * 0.1 }}
-                className="p-8 bg-white border border-slate-100 rounded-[2rem] shadow-sm hover:shadow-xl hover:border-primary-200 transition-all duration-300 group flex flex-col sm:flex-row items-start gap-6"
+                className="group relative grid grid-cols-1 lg:grid-cols-12 gap-6 items-center p-7 lg:p-8 hover:bg-[#F4F7F5] transition-colors duration-200"
               >
-                <div className="p-4 bg-primary-50 rounded-2xl text-primary-600 group-hover:bg-primary-600 group-hover:text-white transition-colors duration-300 shrink-0 shadow-inner">
-                  <Icon size={40} strokeWidth={1.5} />
-                </div>
-                <div className="flex-1 flex flex-col h-full">
-                  <h3 className="text-xl font-black text-slate-900 mb-1 group-hover:text-primary-600 transition-colors uppercase tracking-tight">
-                    {link.title}
-                  </h3>
-                  <span className="text-[10px] uppercase tracking-widest font-black text-slate-400 mb-3">
-                    {link.subtitle}
+                <span className="hidden lg:block absolute inset-y-0 left-0 w-[3px] bg-emerald-700 scale-y-0 origin-top group-hover:scale-y-100 transition-transform duration-300" />
+
+                <div className="lg:col-span-5 flex items-start gap-5">
+                  <span className="font-mono text-xs font-semibold text-emerald-800 pt-1 shrink-0 tabular-nums">
+                    {link.code}
                   </span>
-                  <p className="text-sm text-slate-500 font-medium mb-6">{link.description}</p>
-                  <div className="flex items-center justify-between mt-auto pt-4 border-t border-slate-50 gap-4">
-                    <span className="text-[10px] lowercase tracking-wider font-black text-slate-400 bg-slate-50 px-3 py-1 rounded-full truncate">
-                      {link.href.replace('https://', '')}
+                  <div className="w-11 h-11 bg-[#F4F7F5] border border-slate-200 text-emerald-800 flex items-center justify-center shrink-0 group-hover:bg-[#0F2F24] group-hover:text-white transition-colors">
+                    <Icon size={19} strokeWidth={1.6} />
+                  </div>
+                  <div className="min-w-0">
+                    <h2 className="text-lg font-bold tracking-tight text-slate-950 group-hover:text-emerald-900 transition-colors leading-snug">
+                      {link.title}
+                    </h2>
+                    <span className="block font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-400 mt-1">
+                      {link.subtitle}
                     </span>
-                    <div className="flex items-center gap-2 text-primary-600 text-xs font-black uppercase tracking-widest shrink-0">
-                      <span className="hidden sm:inline opacity-0 group-hover:opacity-100 transition-opacity duration-300 -translate-x-2 group-hover:translate-x-0">
-                        Visit Site
-                      </span>
-                      <ExternalLink size={14} className="group-hover:-translate-y-[2px] transition-transform" />
-                    </div>
                   </div>
                 </div>
-              </motion.a>
+
+                <div className="lg:col-span-5">
+                  <p className="text-sm text-slate-600 leading-relaxed">
+                    {link.description}
+                  </p>
+                </div>
+
+                <div className="lg:col-span-2 flex lg:flex-col items-center lg:items-end justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-emerald-800 group-hover:text-emerald-950 whitespace-nowrap">
+                    <span>Visit Site</span>
+                    <ExternalLink size={13} className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                  </span>
+                  <span className="font-mono text-[10px] text-slate-400 truncate max-w-[180px]">
+                    {displayUrl}
+                  </span>
+                </div>
+              </a>
             )
           })}
-        </div>
+        </section>
 
-        <p className="text-center text-xs font-black uppercase tracking-widest text-slate-400 mt-16">
-          Note: These are external government websites. SVHMCH is not responsible for their content.
-        </p>
+        {/* Subtle External Disclaimer Bar */}
+        <div className="border border-slate-200 bg-white px-6 py-4 flex items-start gap-3">
+          <Info size={16} strokeWidth={1.7} className="text-emerald-800 shrink-0 mt-0.5" />
+          <p className="text-xs text-slate-500 leading-relaxed">
+            These links open external official government and university websites in a new tab. SVHMCH is not responsible for the content of external sites.
+          </p>
+        </div>
       </div>
     </div>
   )

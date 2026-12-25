@@ -28,16 +28,16 @@ const VisitorCounter = () => {
   const digits = String(count).padStart(6, '0').split('')
 
   return (
-    <div className="flex items-center gap-3">
-      <Eye size={14} className="text-primary-500" />
-      <span className="text-[10px] font-black uppercase tracking-[3px] text-slate-500">
+    <div className="flex items-center gap-2.5">
+      <Eye size={14} className="text-emerald-300" />
+      <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-emerald-200/75">
         Visitors
       </span>
       <div className="flex gap-1">
         {digits.map((digit, i) => (
           <span
             key={i}
-            className="w-6 h-7 bg-slate-800/80 border border-white/5 rounded-md flex items-center justify-center text-sm font-black text-white tabular-nums shadow-inner"
+            className="w-5 h-6 bg-white/10 border border-white/15 flex items-center justify-center font-mono text-xs font-semibold text-white tabular-nums"
           >
             {digit}
           </span>

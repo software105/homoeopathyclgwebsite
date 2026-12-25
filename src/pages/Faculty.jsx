@@ -1,6 +1,10 @@
 import React, { useState, useMemo } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
-import { Users, GraduationCap, Building2, Stethoscope, Search, SlidersHorizontal, X } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { motion } from 'framer-motion'
+import {
+  ArrowRight, Building2, Search, X,
+  LayoutGrid, List
+} from 'lucide-react'
 import drCAkhil from '../assets/dr-c-akhil.jpg'
 import drRArunkumar from '../assets/dr-r-arunkumar.jpg'
 import gurramkondaAyeesha from '../assets/gurramkonda-ayeesha.jpg'
@@ -66,7 +70,7 @@ const collegeFaculty = [
   { id: 33, name: 'Sucharita', dept: 'Administrative', desig: 'Lower Division Clerk', photo: sucharita },
   { id: 34, name: 'Revathi', dept: 'Administrative', desig: 'Lower Division Clerk', photo: revathi },
   { id: 35, name: 'Mulinti Venkatesulu', dept: 'Administrative', desig: 'Data Entry Operator', photo: mulintiVenkatesulu },
-  { id: 36, name: 'D. Vijayalakshmi', dept: 'Administrative', desig: 'Multi Tasking Staff' }
+  { id: 36, name: 'D. Vijayalakshmi', dept: 'Administrative', desig: 'Multi Tasking Staff' },
 ]
 
 const hospitalStaff = [
@@ -113,7 +117,7 @@ const hospitalStaff = [
   { id: 40, name: 'Prudhvi', dept: 'Inventory', desig: 'Store Keeper', photo: prudhvi },
   { id: 41, name: 'Raju', dept: 'Reception', desig: 'Receptionist', photo: gRaju },
   { id: 42, name: 'Gurramkonda Ayeesha', dept: 'Wellness', desig: 'Yoga Instructor', photo: gurramkondaAyeesha },
-  { id: 43, name: 'Sudha', dept: 'Physiotherapy', desig: 'Physiotherapist' }
+  { id: 43, name: 'Sudha', dept: 'Physiotherapy', desig: 'Physiotherapist' },
 ]
 
 // Lowercase and reduce punctuation to single spaces so "Dr D Rasheeda" matches
@@ -122,33 +126,63 @@ const hospitalStaff = [
 const normalize = (str) => str.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
 const join = (str) => str.toLowerCase().replace(/[^a-z0-9]+/g, '')
 
+const getInitials = (name) => {
+  const cleaned = name.replace(/^Dr\.?\s+/i, '').trim()
+  const parts = cleaned.split(/\s+/).filter(Boolean)
+  if (parts.length === 0) return 'SV'
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase()
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase()
+}
+
+const Avatar = ({ person, size = 'md' }) => {
+  const dims = size === 'sm' ? 'w-10 h-10 text-xs' : 'w-16 h-16 text-sm'
+  if (person.photo) {
+    return (
+      <div className={`${dims} shrink-0 overflow-hidden bg-slate-100 border border-slate-200`}>
+        <img
+          src={person.photo}
+          alt={person.name}
+          loading="lazy"
+          className="w-full h-full object-cover object-top"
+        />
+      </div>
+    )
+  }
+  return (
+    <div className={`${dims} shrink-0 bg-[#F4F7F5] border border-slate-200 flex items-center justify-center font-mono font-semibold text-emerald-900`}>
+      {getInitials(person.name)}
+    </div>
+  )
+}
+
 const Faculty = () => {
   const [activeTab, setActiveTab] = useState('college')
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedDept, setSelectedDept] = useState('All')
+  const [viewMode, setViewMode] = useState('grid')
 
   const data = activeTab === 'college' ? collegeFaculty : hospitalStaff
 
-  // Derive unique departments from current tab data
   const departments = useMemo(() => {
-    const depts = [...new Set(data.map(p => p.dept))].sort()
+    const depts = [...new Set(data.map((p) => p.dept))].sort()
     return ['All', ...depts]
   }, [data])
 
-  // Precompute searchable text per person so typing doesn't re-normalize the list
-  const indexed = useMemo(() => data.map(item => {
-    const text = `${item.name} ${item.dept} ${item.desig} ${item.qual || ''}`
-    return { item, spaced: normalize(text), joined: join(text) }
-  }), [data])
+  const indexed = useMemo(
+    () =>
+      data.map((item) => {
+        const text = `${item.name} ${item.dept} ${item.desig} ${item.qual || ''}`
+        return { item, spaced: normalize(text), joined: join(text) }
+      }),
+    [data]
+  )
 
-  // Filter data based on search + department
   const filteredData = useMemo(() => {
     const spacedQuery = normalize(searchQuery)
     const joinedQuery = join(searchQuery)
     return indexed
       .filter(({ item, spaced, joined }) => {
-        const matchesSearch =
-          !joinedQuery || spaced.includes(spacedQuery) || joined.includes(joinedQuery)
+        const matchesSearch = !joinedQuery || spaced.includes(spacedQuery) || joined.includes(joinedQuery)
         const matchesDept = selectedDept === 'All' || item.dept === selectedDept
         return matchesSearch && matchesDept
       })
@@ -161,206 +195,320 @@ const Faculty = () => {
     setSelectedDept('All')
   }
 
+  const tabs = [
+    { id: 'college', label: 'College Faculty', count: String(collegeFaculty.length) },
+    { id: 'hospital', label: 'Hospital Staff', count: String(hospitalStaff.length) },
+  ]
+
   return (
-    <div className="pt-32 pb-24 bg-white min-h-screen">
-      <div className="section-container">
-        {/* Header Section */}
-        <div className="max-w-4xl mx-auto text-center mb-16 space-y-6">
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            className="inline-flex items-center gap-2 px-4 py-1.5 bg-primary-100/50 text-primary-700 rounded-full font-black text-xs uppercase tracking-widest border border-primary-200"
-          >
-            Human Resources
-          </motion.div>
-          <motion.h1 
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="text-5xl md:text-7xl font-black text-slate-900 leading-tight uppercase tracking-tighter"
-          >
-            Our <span className="text-primary-600">Faculty</span> & Staff
-          </motion.h1>
-          <p className="text-xl text-slate-500 font-medium max-w-2xl mx-auto font-outfit">
-            Meet the dedicated team of educators, clinical specialists, and administrative professionals driving our institutional excellence.
+    <div className="bg-[#FAF9F6] min-h-screen">
+      {/* Deep Forest Institutional Header */}
+      <header className="bg-[#0F2F24] text-white pt-36 lg:pt-44 pb-16 lg:pb-20 border-b border-emerald-900">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid lg:grid-cols-12 gap-10 items-end">
+            <div className="lg:col-span-8 space-y-5">
+              <div className="flex items-center gap-3">
+                <span className="w-8 h-[1.5px] bg-emerald-400" />
+                <span className="text-[11px] font-bold uppercase tracking-[0.22em] text-emerald-300">
+                  Human Resources
+                </span>
+              </div>
+              <motion.h1
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.4 }}
+                className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-[-0.03em] leading-[1.06]"
+              >
+                Our <span className="text-emerald-300">Faculty</span> &amp; Staff
+              </motion.h1>
+              <p className="text-base sm:text-lg text-emerald-100/80 max-w-2xl leading-relaxed">
+                Meet the educators, clinical specialists, medical officers, and administrative professionals serving Sri Venkateswara Homoeopathy Medical College &amp; Hospital.
+              </p>
+            </div>
+
+            <div className="lg:col-span-4 grid grid-cols-3 divide-x divide-white/15 border border-white/15 bg-white/5 backdrop-blur-sm">
+              {[
+                { value: collegeFaculty.length + hospitalStaff.length, label: 'Total' },
+                { value: collegeFaculty.length, label: 'College' },
+                { value: hospitalStaff.length, label: 'Hospital' },
+              ].map((stat) => (
+                <div key={stat.label} className="px-4 py-4 sm:px-5">
+                  <div className="text-2xl sm:text-3xl font-bold tracking-tight tabular-nums">
+                    {stat.value}
+                  </div>
+                  <div className="mt-0.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-emerald-200/75">
+                    {stat.label}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 lg:py-20 space-y-8">
+        {/* Underline Tab Switcher */}
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200">
+          <div className="flex items-center gap-7 sm:gap-10">
+            {tabs.map((tab) => {
+              const isActive = activeTab === tab.id
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => handleTabSwitch(tab.id)}
+                  className={`relative pb-4 text-sm font-semibold whitespace-nowrap flex items-center gap-2 transition-colors cursor-pointer ${
+                    isActive ? 'text-slate-950' : 'text-slate-500 hover:text-slate-800'
+                  }`}
+                >
+                  <span>{tab.label}</span>
+                  <span className={`font-mono text-[11px] tabular-nums ${isActive ? 'text-emerald-700' : 'text-slate-400'}`}>
+                    {tab.count}
+                  </span>
+                  {isActive && (
+                    <motion.span
+                      layoutId="faculty-page-tab"
+                      transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                      className="absolute inset-x-0 -bottom-px h-[2px] bg-emerald-700"
+                    />
+                  )}
+                </button>
+              )
+            })}
+          </div>
+
+          <p className="pb-4 font-mono text-[11px] uppercase tracking-[0.14em] text-slate-500 tabular-nums">
+            Showing <strong className="text-slate-950">{filteredData.length}</strong> of {data.length}
           </p>
         </div>
 
-        {/* Tab Switcher */}
-        <div className="max-w-6xl mx-auto mb-10 flex justify-center">
-          <div className="p-2 bg-slate-100 rounded-[2rem] flex gap-2">
-            {[
-              { id: 'college', label: 'College Faculty', icon: GraduationCap },
-              { id: 'hospital', label: 'Hospital Staff', icon: Stethoscope }
-            ].map(tab => (
-              <button
-                key={tab.id}
-                onClick={() => handleTabSwitch(tab.id)}
-                className={`px-8 py-4 rounded-[1.5rem] font-black text-xs uppercase tracking-widest flex items-center gap-3 transition-all ${activeTab === tab.id ? 'bg-white text-primary-600 shadow-xl' : 'text-slate-500 hover:bg-white/50'}`}
-              >
-                <tab.icon size={18} />
-                {tab.label}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Search + Filter Controls */}
-        <div className="max-w-6xl mx-auto mb-10 flex flex-col gap-6">
-          {/* Search Bar */}
-          <div className="relative w-full group">
-            <Search className="absolute left-6 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-primary-600 transition-colors" size={20} />
-            <input 
-              type="text" 
-              placeholder="Search by name, role or department..." 
-              className="w-full bg-slate-50 border border-slate-100 rounded-3xl py-5 pl-14 pr-6 focus:outline-none focus:bg-white focus:border-primary-600 transition-all font-outfit font-bold shadow-inner"
+        {/* Clean Architectural Search, Department Select & View Toggle */}
+        <div className="border border-slate-200 bg-white grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-slate-200">
+          <div className="lg:col-span-6 relative">
+            <Search
+              size={17}
+              className="absolute left-5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"
+            />
+            <input
+              type="text"
+              placeholder="Search by name, role, qualification, or department..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full h-14 pl-12 pr-11 text-sm font-medium text-slate-950 placeholder:text-slate-400 bg-transparent focus:outline-none focus:bg-[#FAF9F6] transition-colors"
             />
             {searchQuery && (
-              <button onClick={() => setSearchQuery('')} className="absolute right-6 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 transition-colors">
-                <X size={18} />
+              <button
+                type="button"
+                onClick={() => setSearchQuery('')}
+                aria-label="Clear search"
+                className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-800 cursor-pointer"
+              >
+                <X size={16} />
               </button>
             )}
           </div>
 
-          {/* Department Filter Pills */}
-          <div className="flex flex-wrap gap-3 items-center">
-            <div className="flex items-center gap-2 mr-2 text-slate-500">
-              <SlidersHorizontal size={16} />
-              <span className="text-[10px] font-black uppercase tracking-widest">Department:</span>
-            </div>
-            {departments.map(dept => (
+          <div className="lg:col-span-4 flex items-center">
+            <label htmlFor="dept-filter" className="sr-only">Filter by department</label>
+            <select
+              id="dept-filter"
+              value={selectedDept}
+              onChange={(e) => setSelectedDept(e.target.value)}
+              className="w-full h-14 px-5 text-sm font-medium text-slate-900 bg-transparent focus:outline-none focus:bg-[#FAF9F6] transition-colors cursor-pointer"
+            >
+              {departments.map((dept) => (
+                <option key={dept} value={dept}>
+                  {dept === 'All' ? 'All Departments' : dept}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="lg:col-span-2 flex items-center justify-between lg:justify-center gap-1 px-4 h-14">
+            <span className="lg:hidden font-mono text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+              View
+            </span>
+            <div className="flex items-center gap-1">
               <button
-                key={dept}
-                onClick={() => setSelectedDept(dept)}
-                className={`px-5 py-2.5 rounded-2xl text-[10px] font-black uppercase tracking-widest transition-all border ${
-                  selectedDept === dept
-                    ? 'bg-primary-600 text-white border-primary-600 shadow-lg shadow-primary-600/20'
-                    : 'bg-slate-50 text-slate-500 border-slate-100 hover:border-primary-600 hover:text-primary-600 hover:bg-primary-50'
+                type="button"
+                onClick={() => setViewMode('grid')}
+                aria-label="Grid view"
+                className={`p-2 transition-colors cursor-pointer ${
+                  viewMode === 'grid'
+                    ? 'bg-[#0F2F24] text-white'
+                    : 'text-slate-400 hover:text-slate-800 hover:bg-slate-100'
                 }`}
               >
-                {dept}
+                <LayoutGrid size={16} />
               </button>
+              <button
+                type="button"
+                onClick={() => setViewMode('table')}
+                aria-label="Directory table view"
+                className={`p-2 transition-colors cursor-pointer ${
+                  viewMode === 'table'
+                    ? 'bg-[#0F2F24] text-white'
+                    : 'text-slate-400 hover:text-slate-800 hover:bg-slate-100'
+                }`}
+              >
+                <List size={16} />
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Active Filter Indicator */}
+        {(selectedDept !== 'All' || searchQuery) && (
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-2 text-xs text-slate-600">
+              <span className="font-mono uppercase tracking-wider text-slate-400">Active filter:</span>
+              {selectedDept !== 'All' && (
+                <span className="px-2.5 py-1 bg-white border border-slate-300 font-semibold text-slate-900">
+                  {selectedDept}
+                </span>
+              )}
+              {searchQuery && (
+                <span className="px-2.5 py-1 bg-white border border-slate-300 font-semibold text-slate-900">
+                  &ldquo;{searchQuery}&rdquo;
+                </span>
+              )}
+            </div>
+            <button
+              type="button"
+              onClick={() => { setSelectedDept('All'); setSearchQuery('') }}
+              className="inline-flex items-center gap-1 font-mono text-[11px] font-semibold uppercase tracking-wider text-emerald-800 hover:underline cursor-pointer"
+            >
+              <X size={13} /> Clear Filters
+            </button>
+          </div>
+        )}
+
+        {/* Directory Results */}
+        {filteredData.length === 0 ? (
+          <div className="border border-slate-200 bg-white py-20 px-6 text-center space-y-4">
+            <Search size={32} strokeWidth={1.5} className="mx-auto text-slate-300" />
+            <p className="text-sm font-semibold text-slate-700">No matching faculty or staff members found.</p>
+            <button
+              type="button"
+              onClick={() => { setSelectedDept('All'); setSearchQuery('') }}
+              className="text-xs font-semibold uppercase tracking-wider text-emerald-800 hover:underline cursor-pointer"
+            >
+              Reset Filters
+            </button>
+          </div>
+        ) : viewMode === 'grid' ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 border-t border-l border-slate-200 bg-white">
+            {filteredData.map((person) => (
+              <article
+                key={`${activeTab}-${person.id}-${person.name}`}
+                className="group relative p-6 lg:p-7 border-r border-b border-slate-200 hover:bg-[#F4F7F5] transition-colors duration-200 flex flex-col justify-between gap-5"
+              >
+                <span className="absolute inset-x-0 top-0 h-[2px] bg-emerald-700 scale-x-0 origin-left group-hover:scale-x-100 transition-transform duration-300" />
+
+                <div className="flex items-start gap-4">
+                  <Avatar person={person} size="md" />
+                  <div className="min-w-0 flex-1 space-y-1">
+                    <h3 className="text-base font-bold tracking-tight text-slate-950 leading-snug group-hover:text-emerald-900 transition-colors">
+                      {person.name}
+                    </h3>
+                    <p className="text-xs font-semibold uppercase tracking-[0.08em] text-emerald-800">
+                      {person.desig}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="pt-4 border-t border-slate-100 space-y-2 text-xs">
+                  <div className="flex items-start justify-between gap-4">
+                    <span className="font-mono uppercase tracking-wider text-slate-400 shrink-0">Dept.</span>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedDept(person.dept)}
+                      className="text-right font-medium text-slate-700 hover:text-emerald-800 hover:underline transition-colors cursor-pointer"
+                    >
+                      {person.dept}
+                    </button>
+                  </div>
+                  {person.qual && (
+                    <div className="flex items-start justify-between gap-4">
+                      <span className="font-mono uppercase tracking-wider text-slate-400 shrink-0">Details</span>
+                      <span className="text-right text-slate-600 leading-snug">
+                        {person.qual}
+                      </span>
+                    </div>
+                  )}
+                </div>
+              </article>
             ))}
           </div>
-
-          {/* Active Filter + Result Count */}
-          <div className="flex items-center justify-between">
-            <p className="text-xs font-black text-slate-400 uppercase tracking-widest">
-              Showing <span className="text-primary-600">{filteredData.length}</span> of {data.length} members
-              {selectedDept !== 'All' && (
-                <span className="ml-2 text-slate-400">— <span className="text-slate-700">{selectedDept}</span></span>
-              )}
-            </p>
-            {(selectedDept !== 'All' || searchQuery) && (
-              <button
-                onClick={() => { setSelectedDept('All'); setSearchQuery('') }}
-                className="text-[10px] font-black uppercase tracking-widest text-primary-600 hover:underline flex items-center gap-1"
-              >
-                <X size={12} /> Clear Filters
-              </button>
-            )}
-          </div>
-        </div>
-
-        {/* Results Grid */}
-        <div className="max-w-6xl mx-auto">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            <AnimatePresence mode="popLayout">
-              {filteredData.length > 0 ? (
-                filteredData.map((person, i) => (
-                  <motion.div
-                    key={activeTab + person.id + person.name}
-                    layout
-                    initial={{ opacity: 0, scale: 0.95 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.95 }}
-                    transition={{ duration: 0.2, delay: Math.min(i * 0.02, 0.2) }}
-                    className="bg-white p-8 rounded-[2.5rem] border border-slate-100 shadow-sm hover:shadow-2xl hover:-translate-y-1 transition-all group overflow-hidden relative"
+        ) : (
+          <div className="overflow-x-auto border border-slate-200 bg-white">
+            <table className="w-full min-w-[720px] border-collapse text-left">
+              <thead>
+                <tr className="bg-[#0F2F24] text-white">
+                  <th className="px-5 py-3.5 font-mono text-[10px] font-semibold uppercase tracking-[0.16em]">Member</th>
+                  <th className="px-5 py-3.5 font-mono text-[10px] font-semibold uppercase tracking-[0.16em]">Designation</th>
+                  <th className="px-5 py-3.5 font-mono text-[10px] font-semibold uppercase tracking-[0.16em]">Department</th>
+                  <th className="px-5 py-3.5 font-mono text-[10px] font-semibold uppercase tracking-[0.16em]">Qualification / Details</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-200">
+                {filteredData.map((person) => (
+                  <tr
+                    key={`${activeTab}-${person.id}-${person.name}`}
+                    className="hover:bg-[#F4F7F5] transition-colors"
                   >
-                    <div className="absolute top-0 right-0 w-24 h-24 bg-primary-600/5 rounded-bl-[4rem] -translate-y-4 translate-x-4 group-hover:bg-primary-600/10 transition-colors" />
-                    
-                    <div className="relative z-10 flex flex-col h-full">
-                      {person.photo ? (
-                        <div className="w-14 h-14 rounded-2xl overflow-hidden mb-6 ring-2 ring-primary-100 group-hover:ring-primary-400 transition-all">
-                          <img src={person.photo} alt={person.name} className="w-full h-full object-cover object-top" />
-                        </div>
-                      ) : (
-                        <div className="w-14 h-14 bg-slate-50 rounded-2xl flex items-center justify-center text-primary-600 mb-6 group-hover:bg-primary-600 group-hover:text-white transition-all">
-                          {activeTab === 'college' ? <Users size={24} /> : <Stethoscope size={24} />}
-                        </div>
-                      )}
-                      
-                      <h4 className="text-xl font-black text-slate-900 leading-tight mb-2 uppercase tracking-tight group-hover:text-primary-600 transition-colors">
-                        {person.name}
-                      </h4>
-                      
-                      <div className="mt-auto space-y-3 pt-6 border-t border-slate-50">
-                        <div className="flex items-center gap-2">
-                          <span className="text-[10px] font-black uppercase tracking-widest text-slate-400 shrink-0">Designation</span>
-                          <span className="flex-1 h-px bg-slate-100" />
-                          <span className="text-[10px] font-black uppercase tracking-widest text-slate-700 text-right">{person.desig}</span>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <span className="text-[10px] font-black uppercase tracking-widest text-slate-400 shrink-0">Department</span>
-                          <span className="flex-1 h-px bg-slate-100" />
-                          <button
-                            onClick={() => setSelectedDept(person.dept)}
-                            className="text-[10px] font-black uppercase tracking-widest text-primary-600 hover:underline text-right"
-                          >
-                            {person.dept}
-                          </button>
-                        </div>
-                        {person.qual && (
-                          <div className="flex items-center gap-2">
-                            <span className="text-[10px] font-black uppercase tracking-widest text-slate-400 shrink-0">Qualification</span>
-                            <span className="flex-1 h-px bg-slate-100" />
-                            <span className="text-[10px] font-black uppercase tracking-widest text-slate-700 text-right">{person.qual}</span>
-                          </div>
-                        )}
+                    <td className="px-5 py-3.5">
+                      <div className="flex items-center gap-3.5">
+                        <Avatar person={person} size="sm" />
+                        <span className="text-sm font-semibold text-slate-950">{person.name}</span>
                       </div>
-                    </div>
-                  </motion.div>
-                ))
-              ) : (
-                <motion.div
-                  key="empty"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  className="col-span-full py-24 text-center space-y-4"
-                >
-                  <div className="w-20 h-20 bg-slate-50 rounded-full flex items-center justify-center mx-auto text-slate-300">
-                    <Search size={40} />
-                  </div>
-                  <p className="text-slate-400 font-bold uppercase tracking-widest text-sm">No matches found.</p>
-                  <button
-                    onClick={() => { setSelectedDept('All'); setSearchQuery('') }}
-                    className="text-primary-600 font-black text-xs uppercase tracking-widest hover:underline"
-                  >
-                    Clear Filters
-                  </button>
-                </motion.div>
-              )}
-            </AnimatePresence>
+                    </td>
+                    <td className="px-5 py-3.5 text-sm font-medium text-emerald-800 whitespace-nowrap">
+                      {person.desig}
+                    </td>
+                    <td className="px-5 py-3.5 text-sm text-slate-600">
+                      <button
+                        type="button"
+                        onClick={() => setSelectedDept(person.dept)}
+                        className="text-left hover:text-emerald-800 hover:underline transition-colors cursor-pointer"
+                      >
+                        {person.dept}
+                      </button>
+                    </td>
+                    <td className="px-5 py-3.5 text-xs text-slate-500">
+                      {person.qual || '—'}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
-        </div>
+        )}
 
-        {/* Footer Note */}
-        <div className="max-w-6xl mx-auto mt-24 text-center">
-          <div className="p-10 bg-slate-50 rounded-[3rem] border border-slate-100 flex flex-col md:flex-row gap-8 items-center">
-            <div className="p-4 bg-white rounded-2xl shadow-lg text-primary-600">
-              <Building2 size={32} />
+        {/* Organizational Transparency Footer Band */}
+        <section className="mt-16 bg-white border border-slate-200 p-8 sm:p-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+          <div className="flex items-start gap-4 max-w-2xl">
+            <div className="p-3 bg-[#F4F7F5] border border-slate-200 text-emerald-800 shrink-0">
+              <Building2 size={20} strokeWidth={1.6} />
             </div>
-            <div className="flex-1 space-y-2 text-left">
-              <h4 className="font-black text-slate-900 uppercase tracking-widest text-sm">Organizational Transparency</h4>
-              <p className="text-slate-500 font-medium text-sm font-outfit leading-relaxed">
-                This list represents our active academic and clinical staff for the 2026-27 session. For verification or career inquiries, please contact our administrative office.
+            <div className="space-y-1.5">
+              <h2 className="text-base font-bold tracking-tight text-slate-950">
+                Organizational Transparency
+              </h2>
+              <p className="text-sm text-slate-600 leading-relaxed">
+                This directory represents active academic and clinical staff for the 2026&ndash;27 session. For verification or career enquiries, contact our administrative office.
               </p>
             </div>
-            <a href="/contact" className="btn-primary py-4 px-8 text-[10px] uppercase tracking-widest whitespace-nowrap">Verify Record</a>
           </div>
-        </div>
+
+          <Link
+            to="/contact"
+            className="inline-flex items-center gap-2 px-6 py-3.5 bg-[#0F2F24] text-white text-sm font-semibold hover:bg-emerald-800 transition-colors shrink-0"
+          >
+            <span>Verify Record</span>
+            <ArrowRight size={15} />
+          </Link>
+        </section>
       </div>
     </div>
   )
