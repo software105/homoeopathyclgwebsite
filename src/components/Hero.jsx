@@ -6,10 +6,9 @@ import CounsellingUpdates from './CounsellingUpdates'
 import { useStackedOffset } from '../hooks/useStackedOffset'
 
 const Hero = () => {
-  // Clear the fixed navbar + both strips. Keep the largest height seen (the
-  // unshrunk navbar at the top of the page) so the content doesn't jump when
-  // the navbar shrinks on scroll.
-  const offset = useStackedOffset(['main-navbar', 'college-name-strip', 'admission-strip'])
+  // Clear the fixed navbar. Keep the largest height seen (the unshrunk
+  // navbar at the top of the page) so the content doesn't jump on scroll.
+  const offset = useStackedOffset(['main-navbar'])
   const [padTop, setPadTop] = useState(0)
   useEffect(() => setPadTop((p) => Math.max(p, offset)), [offset])
 
